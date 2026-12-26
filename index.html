@@ -89,6 +89,11 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--k);margin-right:7px}
 .leaflet-popup-content{font:15px/1.4 Cabin,sans-serif}.leaflet-container a.go{color:#b01421}.ik{background:#1d5fd1;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 6px #1d5fd140}
 .buurt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}.buurt:first-child{border:0}
+.wissel{display:flex;gap:6px;background:var(--pink);border-radius:26px;padding:4px;margin-bottom:18px;max-width:420px}.wissel button{flex:1;border-radius:22px;background:none;font-weight:600}.wissel button[aria-pressed=true]{background:var(--card);color:var(--red)}
+#tikSpeler{display:block;width:100%;height:min(68vh,640px);border:0;border-radius:14px;background:#000}
+.keus{border:2px solid var(--red)}.prijs{font-size:24px;font-weight:700;line-height:1.1}.prijs span{font-size:14px;font-weight:500;color:var(--soft)}
+.som{display:grid;gap:6px;background:var(--red);color:#fff;border-radius:22px;padding:18px 20px}.som b{font-size:32px;line-height:1.1}
+.uren{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:4px 0}.uren b{white-space:nowrap}
 .kaartrij{display:grid;gap:10px;margin:14px 0}
 @media(min-width:820px){#mapv .kol{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:start}}
 .empty{background:var(--pink);border-radius:18px;padding:18px}
@@ -127,6 +132,25 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 <label>Hotel of adres<input id="tHotel" placeholder="Voor de knop terug naar het hotel" autocomplete="off"></label>
 <div class="row" id="tWho"><span id="tMe"></span><button class="sec" type="button" data-act="wissel">Wijzigen</button></div>
 <div class="row"><button class="pri" value="ok">Bewaren</button><button class="sec" type="button" data-act="close">Annuleren</button></div></form></dialog>
+
+<dialog id="dOpt"><form method="dialog" id="fOpt"><h2 id="oKop"></h2>
+<label>Soort<select id="oType"><option value="trein">Trein</option><option value="hotel">Hotel</option></select></label>
+<label>Naam<input id="oTitle" required maxlength="80" autocomplete="off"></label>
+<label><span id="oPrijsL"></span><input id="oPrijs" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+<div class="two" id="oTrein"><label>Eerste dag<input id="oStart" type="date"></label><label>Aantal dagen<input id="oDays" type="number" min="1" max="21"></label></div>
+<div id="oHotel" class="two"><label>Aantal nachten<input id="oNacht" type="number" min="1" max="21"></label><label>Adres of buurt<input id="oAdres" autocomplete="off"></label></div>
+<label>Notitie<textarea id="oInfo" maxlength="600"></textarea></label><label>Link<input id="oLink" type="url" inputmode="url" placeholder="https://"></label>
+<div class="row"><button class="pri" value="ok">Bewaren</button><button class="sec" type="button" data-act="close">Annuleren</button><button type="button" id="oDel" data-act="optweg">Verwijderen</button></div></form></dialog>
+
+<dialog id="dTik"><form method="dialog" id="fTik"><h2 id="kKop"></h2>
+<label>Link van de TikTok<input id="kUrl" required inputmode="url" autocomplete="off" placeholder="Druk in TikTok op Delen, dan op Link kopiëren"></label>
+<p id="kMis" role="alert" style="color:var(--red);font-weight:600" hidden></p>
+<label>Wat raadt de TikTok aan?<input id="kTitle" required maxlength="120" autocomplete="off" placeholder="Bijvoorbeeld: beste scones van Londen"></label>
+<div class="two"><label>Soort<select id="kCat"></select></label><label>Buurt<select id="kArea"></select></label></div>
+<div class="row"><button class="pri" value="ok">Bewaren</button><button class="sec" type="button" data-act="close">Annuleren</button><button type="button" id="kDel" data-act="tikweg">Verwijderen</button></div></form></dialog>
+
+<dialog id="dKijk"><h2 id="kijkKop"></h2><iframe id="tikSpeler" title="TikTok" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+<div class="row" style="margin-top:14px"><button class="pri" type="button" data-act="close">Sluiten</button><a class="btn" id="kijkLink" target="_blank" rel="noopener">Openen in TikTok</a></div></dialog>
 
 <dialog id="dWho"><h2>Wie ben jij?</h2><p class="muted" style="margin:6px 0 14px">Zo komt je hartje op de juiste naam. Dit toestel onthoudt het.</p><div class="row" id="who"></div></dialog>
 <div id="toast" role="status" hidden></div>
@@ -199,11 +223,23 @@ s06:[['Het Verenigd Koninkrijk zit niet meer in de EU. Volgens Testaankoop reken
 s07:[['Boek zodra de tickets vrijkomen, drie weken vooraf. Uren rond zonsondergang gaan het snelst weg.','Wees er 30 minuten voor je tijdslot.','Lukt het niet? Horizon 22 is ook gratis en heeft een even mooi uitzicht.']],
 s08:[['Vergelijk zitplaatsen en prijzen op de officiële site van de Londense theaters.','Aan de TKTS-kiosk op Leicester Square vind je kortingstickets.'],'https://officiallondontheatre.com','Shows bekijken'],
 s09:[['Aangeraden voor het British Museum, het Natural History Museum en het Science Museum. Tate Modern en V&A kan je zo binnen.'],'https://www.britishmuseum.org/visit','British Museum']};
+// Treinen en hotels, prijzen bekeken op 26 december 2026 (eurostar.com en booking.com). Trein: per persoon heen en terug. Hotel: totaal voor 3 personen.
+const PEIL='26 december 2026',bk=x=>'https://www.booking.com/hotel/gb/'+x+'.nl.html';
+const OPT=[
+{id:'t-wo-za',type:'trein',title:'Woensdag tot zaterdag',start:'2027-02-03',days:4,heen:'wo 3 feb, 17.56–19.00 u.',terug:'za 6 feb, 19.34 u.',prijs:88,info:'Laagste tarief, met drie volle dagen in Londen.'},
+{id:'t-di-za',type:'trein',title:'Dinsdag tot zaterdag',start:'2027-02-02',days:5,heen:'di 2 feb, 17.56 u.',terug:'za 6 feb, 19.34 u.',prijs:88,info:'Even goedkoop, maar met een nacht extra. Vier volle dagen.'},
+{id:'t-do-za',type:'trein',title:'Donderdag tot zaterdag',start:'2027-02-04',days:3,heen:'do 4 feb, 17.52 u.',terug:'za 6 feb, 19.34 u.',prijs:119,info:'Duurdere trein, maar een nacht minder. Twee volle dagen.'},
+{id:'t-wo-vroeg',type:'trein',title:'Woensdagochtend tot zaterdag',start:'2027-02-03',days:4,heen:'wo 3 feb, 7.57–8.57 u.',terug:'za 6 feb, 19.34 u.',prijs:129,info:'Een extra dag Londen zonder extra nacht.'},
+{id:'h-woodgreen',type:'hotel',title:'Wood Green Rooms',adres:'Wood Green',nachten:3,prijs:233,lat:51.59534,lng:-.10788,boek:bk('wood-green-rooms-greater-london'),info:'Score 8,3. 300 m van metro Wood Green, 10 km van het centrum. 3 aparte bedden, gedeelde badkamer. £100 waarborg. Gratis annuleren tot 20 januari.'},
+{id:'h-linden',type:'hotel',title:'Linden House Hotel',adres:'Paddington',nachten:3,prijs:324,lat:51.5150,lng:-.1742,boek:bk('linden-house-london'),info:'Score 7,4. 200 m van metro Paddington, 3 km van het centrum. 1 dubbel en 1 enkel bed, eigen badkamer. Niet terugbetaalbaar, of € 341 met gratis annuleren.'},
+{id:'h-keysan',type:'hotel',title:'Keysan House 5',adres:'Camden',nachten:3,prijs:288,lat:51.53496,lng:-.13727,boek:bk('keysan-house-7-london'),info:'Score 7,9. 100 m van metro Mornington Crescent, bij Camden. 1 dubbel bed en 1 stapelbed, gedeelde badkamer. Niet terugbetaalbaar, of € 307 met annuleren.'},
+{id:'h-onefam',type:'hotel',title:'Onefam Waterloo',adres:'Lambeth North',nachten:3,prijs:289,lat:51.49438,lng:-.11448,boek:bk('london-eye-hostel'),info:'Score 9,0. Hostel voor 18 tot 36 jaar, 600 m van metro Lambeth North. 3 bedden in een gemengde slaapzaal van 12.'},
+{id:'h-smart',type:'hotel',title:'Smart Russell Square',adres:'Bloomsbury',nachten:3,prijs:205,lat:51.52276,lng:-.12331,boek:bk('smart-russell-square'),info:'Score 7,5. Hostel tot 45 jaar, 100 m van metro Russell Square, dicht bij de Eurostar. 3 bedden in een gemengde slaapzaal van 12. Gratis annuleren.'}];
 const WEB=!!window.LONDEN_WEB;
 const GROUPS=['Regelen','Tickets','Inpakken'];
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('londen.'+k));localStorage.setItem('londen.'+k,JSON.stringify(v))}catch(e){return null}};
 
-let db=null,ready=false,trip={start:'',days:3,people:[],hotel:''},items=[],checks=[],tab='vandaag',area='Alles',soort='alles',metIdee=false,plaats=null,open=new Set(),edit=null,peek=false,pendingHeart=null,undo=null,toastT;
+let db=null,ready=false,trip={start:'',days:3,people:[],hotel:''},items=[],checks=[],keuzes=[],editO=null,tiks=[],editK=null,uitTik=null,tab='vandaag',area='Alles',soort='alles',metIdee=false,plaats=null,open=new Set(),edit=null,peek=false,pendingHeart=null,undo=null,toastT;
 let me=ls('ik');
 
 /* ---- datums ---- */
@@ -253,7 +289,7 @@ ${eye(540,262,76)}
 
 /* ---- schermen ---- */
 const HART='<svg viewBox="0 0 24 24"><path d="M12 20S3.500 15 3.500 8.800A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 1.800C20.500 15 12 20 12 20z"/></svg>';
-const link=i=>/^https:\/\//.test(i.link||'')?` <a href="${esc(i.link)}" target="_blank" rel="noopener">Open link</a>`:'';
+const link=i=>/^https:\/\//.test(i.link||'')?` <a href="${esc(i.link)}" target="_blank" rel="noopener">${tikUrl(i.link)?'Bekijk de TikTok':'Open link'}</a>`:'';
 const stop=i=>`<li class="stop ${i.done?'done':''}"><time>${esc(i.time||'–')}</time><div><button class="edit" data-act="item" data-id="${esc(i.id)}"><h3>${esc(i.title)}</h3></button><p class="muted small">${esc(i.area||'')}${i.booked?' · geboekt':''}${link(i)}</p>${i.note?`<p class="small">${esc(i.note)}</p>`:''}</div><a class="go" href="${esc(maps(i))}" target="_blank" rel="noopener" aria-label="Route naar ${esc(i.title)}">Route</a></li>`;
 
 function vandaag(){
@@ -269,7 +305,7 @@ function vandaag(){
   const wens=items.filter(i=>!inPlan(i)).length;
   return `<div class="duo"><section><div class="head"><h2>Nog te regelen</h2><button class="sec" data-tab="lijst">Hele checklist</button></div>
   ${todo.length?`<ul class="list">${[...todo].sort(byGroup).slice(0,5).map(check).join('')}</ul>`:'<p class="empty">Alles is afgevinkt. Klaar voor vertrek!</p>'}</section>
-  <section><div class="head"><h2>De planning</h2></div><p>${[...Array(trip.days)].map((_,k)=>{const l=ofDay(k+1).length;return`<b>${esc(dayName(k+1,1))}</b>: ${l?l+(l===1?' plek':' plekken'):'nog leeg'}`}).join('<br>')}</p>
+  <section><div class="head"><h2>Trein en hotel</h2><button class="sec" data-tab="opties">Vergelijken</button></div><p style="margin-bottom:26px">${optStatus()}</p><div class="head"><h2>De planning</h2></div><p>${[...Array(trip.days)].map((_,k)=>{const l=ofDay(k+1).length;return`<b>${esc(dayName(k+1,1))}</b>: ${l?l+(l===1?' plek':' plekken'):'nog leeg'}`}).join('<br>')}</p>
   <p class="muted" style="margin:8px 0 14px">${wens?wens+(wens===1?' wens wacht':' wensen wachten')+' nog op een dag.':'Geef hartjes aan plekken en verdeel ze daarna over de dagen.'}</p>
   <div class="row"><button class="pri" data-tab="${wens?'plan':'wensen'}">${wens?'Dagen plannen':'Plekken kiezen'}</button><button class="sec" data-act="peek">Bekijk dag 1 zoals onderweg</button></div></section></div>`}
 const byGroup=(a,b)=>GROUPS.indexOf(a.group)-GROUPS.indexOf(b.group)||(a.ord||0)-(b.ord||0);
@@ -291,26 +327,63 @@ const daySel=i=>`<select data-day-of="${esc(i.id)}" aria-label="Dag voor ${esc(i
 const wish=i=>{const h=hearts(i),mine=!!i.hearts?.[me];return `<article class="w"><button class="edit" data-act="item" data-id="${esc(i.id)}"><h3>${esc(i.title)}</h3></button><button class="heart" data-act="heart" data-id="${esc(i.id)}" aria-pressed="${mine}" aria-label="Hartje voor ${esc(i.title)}">${h.length||''}${HART}</button>
   <p class="muted small"><i class="dot" style="--k:${CATS[cat(i)][1]}"></i>${CATS[cat(i)][0]}, ${esc(i.area||'')}${h.length?' · '+esc(h.map(p=>p.name).join(' en ')):''}${i.booked?' · geboekt':''}${link(i)}</p>${i.note?`<p class="small">${esc(i.note)}</p>`:''}<div class="row">${daySel(i)}</div></article>`};
 const soorten=()=>['alles',...Object.keys(CATS)].map(k=>`<button class="chip" data-act="soort" data-k="${k}" aria-pressed="${k===soort}">${k==='alles'?'Alles':`<i class="dot" style="--k:${CATS[k][1]}"></i>${CATS[k][0]}`}</button>`).join('');
+// TikToks: een gewone link bevat het nummer van de video en speelt in de app. Een korte link (vm.tiktok.com) gaat open in TikTok zelf.
+function tikUrl(t){const m=/https?:\/\/[^\s"<>]+/.exec(t||'');if(!m)return'';try{const u=new URL(m[0]);return u.hostname==='tiktok.com'||u.hostname.endsWith('.tiktok.com')?'https://'+u.hostname+u.pathname:''}catch(e){return''}}
+const tikNr=u=>/\/(?:video|photo|v)\/(\d{6,})/.exec(u)?.[1]||'';
+// Titel en nummer opvragen bij TikTok. Lukt dat niet, dan vul je de titel zelf in.
+const tikInfo=u=>fetch('https://www.tiktok.com/oembed?url='+encodeURIComponent(u),{signal:AbortSignal.timeout?.(6000)}).then(r=>r.ok?r.json():{}).then(j=>({titel:String(j.title||'').replace(/#\S+/g,'').replace(/\s+/g,' ').trim().slice(0,120),nr:/^\d+$/.test(j.embed_product_id)?j.embed_product_id:/data-video-id="(\d+)"/.exec(j.html||'')?.[1]||''})).catch(()=>({}));
+const wissel=t=>`<div class="wissel">${[['wensen','Plekken'],['tiktoks','TikToks']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>`;
+const tik=k=>{const h=hearts(k),pl=items.filter(i=>i.tik===k.id);return `<article class="w"><button class="edit" data-act="tik" data-id="${esc(k.id)}"><h3>${esc(k.title)}</h3></button><button class="heart" data-act="tikhart" data-id="${esc(k.id)}" aria-pressed="${!!k.hearts?.[me]}" aria-label="Hartje voor ${esc(k.title)}">${h.length||''}${HART}</button>
+  <p class="muted small"><i class="dot" style="--k:${CATS[cat(k)][1]}"></i>${CATS[cat(k)][0]}, ${esc(k.area||'')}${h.length?' · '+esc(h.map(p=>p.name).join(' en ')):''}</p>
+  ${pl.length?`<p class="small"><b>Bij onze plekken:</b> ${esc(pl.map(i=>i.title).join(', '))}</p>`:''}
+  <div class="row" style="margin-top:6px">${k.nr?`<button class="pri" data-act="kijk" data-id="${esc(k.id)}">Bekijken</button>`:`<a class="btn" href="${esc(tikUrl(k.url))}" target="_blank" rel="noopener">Openen in TikTok</a>`}<button class="sec" data-act="tikplek" data-id="${esc(k.id)}">${pl.length?'Nog een plek':'Zet bij onze plekken'}</button></div></article>`};
+function tiktoks(){
+  const l=tiks.filter(k=>soort==='alles'||cat(k)===soort).sort((a,b)=>hearts(b).length-hearts(a).length||(b.made||0)-(a.made||0));
+  return `${wissel('tiktoks')}<div class="chips" id="chips2">${soorten()}</div><section><div class="head"><h2>Onze TikToks</h2><button class="pri" data-act="nieuwtik">TikTok toevoegen</button></div>${l.length?`<div class="wish">${l.map(tik).join('')}</div>`:`<p class="empty">${tiks.length?'Hier staat nog niets bij deze keuze.':'Nog leeg. Zie je een leuke tip voor Londen? Druk in TikTok op Delen, dan op Link kopiëren, en plak de link hier.'}</p>`}</section>`}
 function wensen(){
   const f=x=>(area==='Alles'||x.area===area)&&(soort==='alles'||cat(x)===soort||x.cat===soort),mine=items.filter(f).sort((a,b)=>hearts(b).length-hearts(a).length||(b.made||0)-(a.made||0)),idea=IDEAS.filter(x=>f(x)&&!items.some(i=>i.idea===x.k));
-  return `<div class="chips" style="margin-bottom:6px" id="chips2">${soorten()}</div><div class="chips" id="chips">${['Alles',...AREAS].map(a=>`<button class="chip" data-act="area" data-a="${esc(a)}" aria-pressed="${a===area}">${esc(a)}</button>`).join('')}</div>
+  return `${wissel('wensen')}<div class="chips" style="margin-bottom:6px" id="chips2">${soorten()}</div><div class="chips" id="chips">${['Alles',...AREAS].map(a=>`<button class="chip" data-act="area" data-a="${esc(a)}" aria-pressed="${a===area}">${esc(a)}</button>`).join('')}</div>
   <section><div class="head"><h2>Onze plekken</h2><button class="pri" data-act="new">Plek toevoegen</button></div>${mine.length?`<div class="wish">${mine.map(wish).join('')}</div>`:`<p class="empty">${items.length?'Hier staat nog niets bij deze keuze.':'Nog leeg. Geef hieronder een hartje aan wat jullie leuk vinden, of voeg zelf een plek toe.'}</p>`}</section>
   ${idea.length?`<section><div class="head"><h2>Ideeën</h2></div><div class="wish">${idea.map(x=>`<article class="w"><h3>${esc(x.title)}</h3><button class="heart" data-act="idea" data-k="${x.k}" aria-pressed="false" aria-label="${esc(x.title)} bij onze plekken zetten">${HART}</button><p class="muted small"><i class="dot" style="--k:${CATS[x.cat][1]}"></i>${CATS[x.cat][0]}, ${esc(x.area)}</p><p class="small">${esc(x.info)}</p></article>`).join('')}</div><p class="muted small" style="margin-top:14px">Openingsuren volgens visitlondon.com op 26 december 2026. Kijk ze nog eens na voor je gaat.</p></section>`:''}`}
-const check=c=>`<li class="c ${c.done?'done':''}"><input type="checkbox" id="c_${esc(c.id)}" data-check="${esc(c.id)}" ${c.done?'checked':''}><label for="c_${esc(c.id)}"><span>${esc(c.text)}</span>${link(c)}</label><button class="x" data-act="delcheck" data-id="${esc(c.id)}" aria-label="${esc(c.text)} verwijderen">×</button>${HELP[c.id]&&!c.done?`<details data-h="${esc(c.id)}" ${open.has(c.id)?'open':''}><summary>Zo regel je dit</summary><ul>${HELP[c.id][0].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${HELP[c.id][1]?`<a href="${HELP[c.id][1]}" target="_blank" rel="noopener">${esc(HELP[c.id][2])}</a>`:''}</details>`:''}</li>`;
+const isoPlus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)},euro=n=>'€ '+(Math.round(n*100)/100).toLocaleString('nl-BE',{maximumFractionDigits:2});
+const opties=t=>[...OPT.map(o=>({...o,vast:true,...keuzes.find(k=>k.id===o.id)})),...keuzes.filter(k=>k.type&&!OPT.some(o=>o.id===k.id))].filter(o=>!o.weg&&o.type===t);
+const gekozen=t=>opties(t).find(o=>o.id===(t==='trein'?trip.trein:trip.hotelId));
+const groep=()=>Math.max(3,trip.people.length);
+const optLink=o=>{const s=trip.start||'2027-02-03',n=Math.max(1,trip.days-1),p=groep();
+  if(o.link)return/^https:\/\//.test(o.link)?o.link:'';
+  if(o.boek)return`${o.boek}?checkin=${s}&checkout=${isoPlus(s,n)}&group_adults=${p}&no_rooms=1&group_children=0&selected_currency=EUR`;
+  return o.vast&&o.type==='trein'?`https://www.eurostar.com/search/be-nl?adult=${p}&origin=8814001&destination=7015400&outbound=${o.start}&inbound=${isoPlus(o.start,o.days-1)}`:''};
+const nachten=()=>{const t=gekozen('trein');return Math.max(1,(t?.days||trip.days)-1)};
+const hotelSom=o=>o.prijs/(o.nachten||1)*nachten();
+function kaartje(o){
+  const h=hearts(o),ik=gekozen(o.type)?.id===o.id,ok=o.type==='trein'?trip.treinOk:trip.hotelOk,n=nachten(),anders=o.type==='hotel'&&n!==(o.nachten||1),l=optLink(o);
+  return `<article class="w ${ik?'keus':''}"><button class="edit" data-act="optie" data-id="${esc(o.id)}"><h3>${esc(o.title)}</h3></button><button class="heart" data-act="ohart" data-id="${esc(o.id)}" aria-pressed="${!!o.hearts?.[me]}" aria-label="Hartje voor ${esc(o.title)}">${h.length||''}${HART}</button>
+  ${h.length?`<p class="muted small">${esc(h.map(p=>p.name).join(' en '))}</p>`:''}
+  ${o.type==='trein'?`<p class="prijs">${euro(o.prijs)} <span>per persoon, heen en terug</span></p>${o.heen?`<p class="uren small"><b>Heen</b><span>${esc(o.heen)}</span><b>Terug</b><span>${esc(o.terug)}</span></p>`:o.start?`<p class="small">Vanaf ${esc(fmt(dt(o.start)))}, ${o.days===1?'1 dag':o.days+' dagen'}</p>`:''}`
+  :`<p class="prijs">${anders?'± ':''}${euro(hotelSom(o))} <span>samen voor ${n===1?'1 nacht':n+' nachten'}${anders?' (schatting)':''}</span></p>`}
+  ${o.info?`<p class="small">${esc(o.info)}</p>`:''}
+  <div class="row" style="margin-top:6px"><button class="${ik?'sec':'pri'}" data-act="kies" data-id="${esc(o.id)}">${ik?'Toch niet':'Deze kiezen'}</button>${l?`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">Prijs en boeken</a>`:''}</div>
+  ${ik?`<p><label class="tick" style="display:flex"><input type="checkbox" data-geboekt="${o.type}" ${ok?'checked':''}><b>Geboekt</b></label></p>`:''}</article>`}
+function optiesView(){
+  const t=gekozen('trein'),h=gekozen('hotel'),p=groep(),pp=(t?t.prijs:0)+(h?hotelSom(h)/p:0),blok=(k,titel)=>`<section><div class="head"><h2>${titel}</h2><button class="sec" data-act="nieuwopt" data-t="${k}">Zelf toevoegen</button></div><div class="wish">${opties(k).sort((a,b)=>hearts(b).length-hearts(a).length).map(kaartje).join('')||'<p class="empty">Nog geen opties.</p>'}</div></section>`;
+  return `<section class="som">${t||h?`<span>${t&&h?'Trein en hotel samen':t?'Trein, nog zonder hotel':'Hotel, nog zonder trein'}</span><b>${h&&nachten()!==(h.nachten||1)?'± ':''}${euro(pp)} per persoon</b><span>${[t&&'Trein '+euro(t.prijs),h&&'Hotel '+euro(hotelSom(h)/p)].filter(Boolean).join(' + ')}, met ${p===1?'1 persoon':p+' personen'}</span>`:'<b>Kies een trein en een hotel</b><span>Dan zie je hier wat het per persoon kost. Geef hartjes om samen te beslissen.</span>'}</section>
+  ${blok('trein','Trein')}${blok('hotel','Hotel')}<p class="muted small">Prijzen van ${PEIL}, van eurostar.com en booking.com. Ze veranderen vaak: kijk via “Prijs en boeken” en pas de prijs aan door op de naam te drukken.</p>`}
+const optStatus=()=>{const t=gekozen('trein'),h=gekozen('hotel');return[t?`<b>Trein</b>: ${esc(t.title)}${trip.treinOk?', geboekt':''}`:'<b>Trein</b>: nog kiezen',h?`<b>Hotel</b>: ${esc(h.title)}${trip.hotelOk?', geboekt':''}`:'<b>Hotel</b>: nog kiezen'].join('<br>')};
+const check=c=>`<li class="c ${c.done?'done':''}"><input type="checkbox" id="c_${esc(c.id)}" data-check="${esc(c.id)}" ${c.done?'checked':''}><label for="c_${esc(c.id)}"><span>${esc(c.text)}</span>${link(c)}</label><button class="x" data-act="delcheck" data-id="${esc(c.id)}" aria-label="${esc(c.text)} verwijderen">×</button>${HELP[c.id]&&!c.done?`<details data-h="${esc(c.id)}" ${open.has(c.id)?'open':''}><summary>Zo regel je dit</summary><ul>${HELP[c.id][0].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.id==='s03'||c.id==='s04'?'<button class="sec" data-tab="opties" style="margin:4px 10px 8px 0">Bekijk de opties</button>':''}${HELP[c.id][1]?`<a href="${HELP[c.id][1]}" target="_blank" rel="noopener">${esc(HELP[c.id][2])}</a>`:''}</details>`:''}</li>`;
 const drafts={};
 function lijst(){
   const d=checks.filter(c=>c.done).length;
   return `<section><p style="margin-bottom:8px"><b>${d} van ${checks.length}</b> afgevinkt</p><div class="bar"><i style="width:${checks.length?d/checks.length*100:0}%"></i></div></section>
   <div class="days">${GROUPS.map(g=>`<article class="day"><h2>${g}</h2><ul class="list">${checks.filter(c=>c.group===g).sort((a,b)=>(a.ord||0)-(b.ord||0)).map(check).join('')}</ul><form class="add" data-g="${g}"><input id="n_${g}" aria-label="Toevoegen bij ${g}" placeholder="Iets toevoegen" maxlength="140" autocomplete="off" value="${esc(drafts[g]||'')}"><button class="sec">Voeg toe</button></form></article>`).join('')}</div>`}
 
-const TITLES={kaart:'Kaart',plan:'Dagen',wensen:'Wensen',lijst:'Checklist'};
+const TITLES={tiktoks:'TikToks',opties:'Trein en hotel',kaart:'Kaart',plan:'Dagen',wensen:'Wensen',lijst:'Checklist'};
 function draw(){
   $('hero').hidden=tab!=='vandaag';$('top').hidden=tab==='vandaag';$('title').textContent=TITLES[tab]||'';
-  document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===({opties:'vandaag',tiktoks:'wensen'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(!ready){if(tab==='vandaag'&&!$('hero').firstChild)$('hero').innerHTML=SKY+'<div class="in"><h1>Oh my London</h1></div>';return}
   $('view').hidden=tab==='kaart';$('mapv').hidden=tab!=='kaart';if(tab==='kaart')return kaart();
   const a=document.activeElement,fid=a?.id,pos=a?.selectionStart,sx=$('chips')?.scrollLeft;
-  const html={vandaag,plan,wensen,lijst}[tab]();
+  const html={vandaag,plan,wensen,lijst,opties:optiesView,tiktoks}[tab]();
   $('view').innerHTML=html;
   if($('chips')&&sx)$('chips').scrollLeft=sx;
   if(fid&&$('view').contains($(fid))){$(fid).focus({preventScroll:true});if(pos!=null&&$(fid).type==='text')$(fid).setSelectionRange(pos,pos)}
@@ -350,10 +423,11 @@ function kaart(){
   else{if(!map)maakKaart();map.invalidateSize()}
   const L0=lijstKaart(),van=basisP();
   if(document.activeElement!==$('basis')){const opt=(v,t)=>`<option value="${esc(v)}" ${v===plaats?'selected':''}>${esc(t)}</option>`;
-    $('basis').innerHTML='<option value="">Kies een plek</option>'+(plaats==='gps'?opt('gps','Mijn locatie'):'')+(items.length?`<optgroup label="Onze plekken">${items.filter(i=>plek(i)).map(i=>opt(i.id,i.title)).join('')}</optgroup>`:'')+`<optgroup label="Bekende plekken">${IDEAS.filter(x=>x.cat==='zien'||x.cat==='shoppen').map(x=>opt('~'+x.k,x.title)).join('')}</optgroup>`}
+    $('basis').innerHTML='<option value="">Kies een plek</option>'+(plaats==='gps'?opt('gps','Mijn locatie'):'')+(trip.hotelP?opt('hotel','Ons hotel'):'')+(items.length?`<optgroup label="Onze plekken">${items.filter(i=>plek(i)).map(i=>opt(i.id,i.title)).join('')}</optgroup>`:'')+`<optgroup label="Bekende plekken">${IDEAS.filter(x=>x.cat==='zien'||x.cat==='shoppen').map(x=>opt('~'+x.k,x.title)).join('')}</optgroup>`}
   if(map){laag.clearLayers();pins={};
     L0.filter(x=>x.p).forEach(x=>{const m=L.marker(x.p,{title:x.title,alt:x.title,icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,38],popupAnchor:[0,-34],html:`<div class="pin ${x.vaag?'vaag':''} ${x.idee?'idee':''}" style="width:34px;height:34px;--k:${CATS[x.c][1]}"><svg viewBox="0 0 24 24">${CATS[x.c][2]}</svg></div>`})}).addTo(laag);
       m.bindPopup(`<b>${esc(x.title)}</b><br>${esc(x.note||'')}<br><a class="go" href="${esc(maps(x.i))}" target="_blank" rel="noopener">Route</a>`);pins[x.id]=m});
+    if(trip.hotelP)L.marker(trip.hotelP,{title:'Ons hotel',alt:'Ons hotel',icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,38],popupAnchor:[0,-34],html:'<div class="pin" style="width:34px;height:34px;--k:#4a1428"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></div>'})}).addTo(laag).bindPopup(`<b>Ons hotel</b><br>${esc(trip.hotel)}<br><a class="go" href="${esc(mapsRaw(trip.hotel))}" target="_blank" rel="noopener">Route</a>`);
     if(van){L.marker(van,{interactive:false,zIndexOffset:999,icon:L.divIcon({className:'ik',iconSize:[20,20]})}).addTo(laag)}
     if(!gepast){const pt=L0.filter(x=>x.p&&x.i.area!=='Buiten het centrum').map(x=>x.p);if(pt.length>1){map.fitBounds(pt,{padding:[40,40],maxZoom:15});gepast=true}}}
   const rij=L0.map(x=>({...x,d:van&&x.p?afstand(van,x.p):null})).sort((a,b)=>van?(a.d??1e9)-(b.d??1e9):0);
@@ -377,16 +451,17 @@ $('basis').addEventListener('change',e=>{plaats=e.target.value||null;e.target.bl
 
 /* ---- dialogen ---- */
 function fillDays(){$('iDay').innerHTML='<option value="0">Nog geen dag</option>'+[...Array(trip.days)].map((_,k)=>`<option value="${k+1}">${esc(dayName(k+1,1))}</option>`).join('')}
-function openItem(i,day){edit=i?.id||null;fillDays();$('itemKop').textContent=i?'Plek aanpassen':'Plek toevoegen';$('iTitle').value=i?.title||'';$('iArea').value=AREAS.includes(i?.area)?i.area:i?'Andere':(area!=='Alles'?area:'Westminster');$('iDay').value=String(i?(inPlan(i)?i.day:0):day||0);$('iTime').value=i?.time||'';$('iCat').value=i?cat(i):soort!=='alles'?soort:'zien';$('iNote').value=i?.note||'';$('iLink').value=i?.link||'';$('iBooked').checked=!!i?.booked;$('iDel').hidden=!i;$('dItem').showModal()}
+function openItem(i,day){edit=i?.id||null;uitTik=null;fillDays();$('itemKop').textContent=i?'Plek aanpassen':'Plek toevoegen';$('iTitle').value=i?.title||'';$('iArea').value=AREAS.includes(i?.area)?i.area:i?'Andere':(area!=='Alles'?area:'Westminster');$('iDay').value=String(i?(inPlan(i)?i.day:0):day||0);$('iTime').value=i?.time||'';$('iCat').value=i?cat(i):soort!=='alles'?soort:'zien';$('iNote').value=i?.note||'';$('iLink').value=i?.link||'';$('iBooked').checked=!!i?.booked;$('iDel').hidden=!i;$('dItem').showModal()}
 function openTrip(){$('tStart').value=trip.start;$('tDays').value=trip.days;$('tPeople').value=trip.people.map(p=>p.name).join(', ');$('tHotel').value=trip.hotel;$('tWho').hidden=trip.people.length<2;$('tMe').textContent='Dit toestel is van '+(trip.people.find(p=>p.id===me)?.name||'nog niemand')+'.';$('dTrip').showModal()}
 $('iCat').innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('iArea').innerHTML=AREAS.map(a=>`<option>${esc(a)}</option>`).join('');
 $('fItem').addEventListener('submit',e=>{e.preventDefault();const old=items.find(x=>x.id===edit),me1=me||(trip.people.length===1&&trip.people[0].id);
-  const i={hearts:me1&&!old?{[me1]:true}:{},made:Date.now(),done:false,idea:'',...old,id:old?.id||uid(),title:$('iTitle').value.trim(),area:$('iArea').value,day:+$('iDay').value,time:$('iTime').value,note:$('iNote').value.trim(),link:$('iLink').value.trim(),booked:$('iBooked').checked,cat:$('iCat').value};
+  const i={...(uitTik?{tik:uitTik}:{}),hearts:me1&&!old?{[me1]:true}:{},made:Date.now(),done:false,idea:'',...old,id:old?.id||uid(),title:$('iTitle').value.trim(),area:$('iArea').value,day:+$('iDay').value,time:$('iTime').value,note:$('iNote').value.trim(),link:$('iLink').value.trim(),booked:$('iBooked').checked,cat:$('iCat').value};
   const m=/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/.exec(i.link)||/@(-?\d+\.\d+),(-?\d+\.\d+)/.exec(i.link);if(m){i.lat=+m[1];i.lng=+m[2]}
   if(!i.title)return;saveItem(i).then(ok=>ok&&$('dItem').close())});
 $('fTrip').addEventListener('submit',e=>{e.preventDefault();const names=[...new Set($('tPeople').value.split(',').map(s=>s.trim()).filter(Boolean))],P=trip.people;
   const people=names.map((name,k)=>{const s=P.find(p=>p.name===name)||(names.length===P.length&&!names.includes(P[k].name)?P[k]:null);return{id:s?.id||'p'+uid(),name}});
-  save('trip/reis',{start:$('tStart').value,days:Math.min(21,Math.max(1,+$('tDays').value||3)),people,hotel:$('tHotel').value.trim()}).then(ok=>ok&&$('dTrip').close())});
+  const hot=$('tHotel').value.trim(),zelfde=hot===trip.hotel;
+  save('trip/reis',{...trip,...(zelfde?{}:{hotelId:'',hotelP:null,hotelOk:false}),start:$('tStart').value,days:Math.min(21,Math.max(1,+$('tDays').value||3)),people,hotel:hot}).then(ok=>ok&&$('dTrip').close())});
 function heart(fn){ // fn krijgt de id van wie dit toestel gebruikt
   if(!trip.people.some(p=>p.id===me))me=null;
   if(!me&&trip.people.length===1)me=trip.people[0].id;
@@ -395,7 +470,47 @@ function heart(fn){ // fn krijgt de id van wie dit toestel gebruikt
   askWho(fn)}
 function askWho(fn){pendingHeart=fn;$('who').innerHTML=trip.people.map(p=>`<button class="sec" data-act="ik" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('');$('dWho').showModal()}
 
+for(const[k,b]of[['kCat','iCat'],['kArea','iArea']])$(k).innerHTML=$(b).innerHTML;
+const mis=t=>{$('kMis').textContent=t;$('kMis').hidden=!t};
+function openTik(k,url){editK=k?.id||null;mis('');$('kKop').textContent=k?'TikTok aanpassen':'TikTok toevoegen';$('kUrl').value=k?.url||url||'';$('kTitle').value=k?.title||'';$('kCat').value=k?cat(k):soort!=='alles'?soort:'eten';$('kArea').value=AREAS.includes(k?.area)?k.area:'Andere';$('kDel').hidden=!k;$('dTik').showModal();if(url)tikGevuld()}
+let tikWeet={};
+async function tikGevuld(){const u=tikUrl($('kUrl').value);if(!u||tikWeet.url===u)return;mis('');tikWeet={url:u};const x=await tikInfo(u);if(tikWeet.url!==u)return;tikWeet={url:u,...x};if(x.titel&&!$('kTitle').value&&$('dTik').open)$('kTitle').value=x.titel}
+$('kUrl').addEventListener('input',tikGevuld);
+$('fTik').addEventListener('submit',e=>{e.preventDefault();const u=tikUrl($('kUrl').value),nr=tikNr(u)||(tikWeet.url===u&&tikWeet.nr)||'',old=tiks.find(k=>k.id===editK);
+  if(!u)return mis('Dit is geen link van TikTok.');
+  if(tiks.some(k=>k.id!==editK&&(k.url===u||nr&&k.nr===nr)))return mis('Deze TikTok staat er al bij.');
+  const wie=me||(trip.people.length===1&&trip.people[0].id),x={hearts:wie&&!old?{[wie]:true}:{},made:Date.now(),...(old?strip(old):{}),url:u,nr:nr||(old?.url===u?old.nr:'')||'',title:$('kTitle').value.trim(),cat:$('kCat').value,area:$('kArea').value};
+  if(!x.title)return;save('tiktoks/'+(editK||uid()),x).then(ok=>ok&&$('dTik').close())});
+$('dKijk').addEventListener('close',()=>$('tikSpeler').removeAttribute('src'));
+// Vanuit TikTok delen met de app (Android, als de app op het beginscherm staat).
+let gedeeld='';if(WEB){const q=new URLSearchParams(location.search);gedeeld=tikUrl([q.get('url'),q.get('text'),q.get('title')].filter(Boolean).join(' '));if(q.has('text')||q.has('url')||q.has('title'))history.replaceState(null,'',location.pathname)}
+function deelKlaar(){if(!gedeeld||!ready||!db)return;const u=gedeeld;gedeeld='';if(document.querySelector('dialog[open]'))return;go('tiktoks');openTik(null,u)}
+
+const optie=id=>[...opties('trein'),...opties('hotel')].find(o=>o.id===id);
+const saveOpt=(id,x)=>{const oud=strip(keuzes.find(k=>k.id===id)||{});return save('opties/'+id,{...oud,...x})};
+function optVorm(){const t=$('oType').value;$('oTrein').hidden=t!=='trein';$('oHotel').hidden=t!=='hotel';$('oPrijsL').textContent=t==='trein'?'Prijs per persoon, heen en terug (€)':'Prijs voor jullie samen (€)'}
+function openOpt(o,t){editO=o?.id||null;$('oKop').textContent=o?'Optie aanpassen':'Optie toevoegen';$('oType').value=o?.type||t;$('oType').disabled=!!o;$('oTitle').value=o?.title||'';$('oPrijs').value=o?.prijs??'';$('oStart').value=o?.start||trip.start;$('oDays').value=o?.days||trip.days;$('oNacht').value=o?.nachten||nachten();$('oAdres').value=o?.adres||'';$('oInfo').value=o?.info||'';$('oLink').value=o?(o.link||''):'';$('oDel').hidden=!o;optVorm();$('dOpt').showModal()}
+$('oType').addEventListener('change',optVorm);
+$('fOpt').addEventListener('submit',e=>{e.preventDefault();const t=$('oType').value,o=editO&&optie(editO),x={type:t,title:$('oTitle').value.trim(),prijs:Math.max(0,+$('oPrijs').value||0),info:$('oInfo').value.trim(),link:$('oLink').value.trim()};if(!x.title)return;
+  if(t==='trein'){x.start=$('oStart').value;x.days=Math.min(21,Math.max(1,+$('oDays').value||1));if(o?.heen&&(x.start!==o.start||x.days!==o.days)){x.heen='';x.terug=''}}
+  else{x.nachten=Math.min(21,Math.max(1,+$('oNacht').value||1));x.adres=$('oAdres').value.trim()}
+  saveOpt(editO||'eigen-'+uid(),x).then(ok=>ok&&$('dOpt').close())});
+function kies(id){const o=optie(id),oud={...trip};if(!o)return;let n;
+  if(o.type==='trein'){const uit=trip.trein===id;n={...trip,trein:uit?'':id,treinOk:false};if(!uit&&o.start){n.start=o.start;n.days=o.days}}
+  else{const uit=trip.hotelId===id;n={...trip,hotelId:uit?'':id,hotelOk:false,hotel:uit?'':[o.title,o.adres,'London'].filter(Boolean).join(', '),hotelP:!uit&&typeof o.lat==='number'?[o.lat,o.lng]:null}}
+  save('trip/reis',n).then(ok=>ok&&toast(o.type==='trein'?(n.trein?(o.start?'Gekozen. De dagen van jullie reis zijn aangepast.':'Gekozen.'):'Trein niet meer gekozen.'):(n.hotelId?'Gekozen. Het hotel staat ook op de kaart.':'Hotel niet meer gekozen.'),()=>save('trip/reis',oud)))}
+function geboekt(t,aan){save('trip/reis',{...trip,[t==='trein'?'treinOk':'hotelOk']:aan});const c=checks.find(x=>x.id===(t==='trein'?'s03':'s04'));if(c&&c.done!==aan)saveCheck({...c,done:aan})}
+
+const tikVan=b=>tiks.find(k=>k.id===b.dataset.id);
 const ACT={
+  tik:b=>openTik(tikVan(b)),nieuwtik:()=>openTik(),
+  kijk:b=>{const k=tikVan(b);if(!k||!/^\d+$/.test(k.nr))return;$('kijkKop').textContent=k.title;$('kijkLink').href=tikUrl(k.url);$('tikSpeler').src='https://www.tiktok.com/player/v1/'+k.nr+'?rel=0';$('dKijk').showModal()},
+  tikhart:b=>heart(p=>{const k=tikVan(b);if(!k)return;const h={...k.hearts};h[p]?delete h[p]:h[p]=true;save('tiktoks/'+k.id,{...strip(k),hearts:h})}),
+  tikplek:b=>{const k=tikVan(b);if(!k)return;openItem();uitTik=k.id;$('iTitle').value=items.some(i=>i.tik===k.id)?'':k.title.slice(0,80);$('iCat').value=cat(k);$('iArea').value=AREAS.includes(k.area)?k.area:'Andere';$('iLink').value=tikUrl(k.url)},
+  tikweg:()=>{const k=tiks.find(x=>x.id===editK);if(k)save('tiktoks/'+k.id,null).then(ok=>{if(ok){$('dTik').close();toast('De TikTok is verwijderd.',()=>save('tiktoks/'+k.id,strip(k)))}})},
+  optie:b=>openOpt(optie(b.dataset.id)),nieuwopt:b=>openOpt(null,b.dataset.t),kies:b=>kies(b.dataset.id),
+  ohart:b=>heart(p=>{const o=optie(b.dataset.id);if(!o)return;const h={...o.hearts};h[p]?delete h[p]:h[p]=true;saveOpt(o.id,{hearts:h})}),
+  optweg:()=>{const o=optie(editO),oud=keuzes.find(k=>k.id===editO);if(!o)return;(o.vast?saveOpt(o.id,{weg:true}):save('opties/'+o.id,null)).then(ok=>{if(ok){$('dOpt').close();toast(o.title+' is verwijderd.',()=>save('opties/'+o.id,oud?strip(oud):null))}})},
   wissel:()=>{$('dTrip').close();askWho(()=>draw())},
   trip:openTrip,close:b=>b.closest('dialog').close(),peek:()=>{peek=!peek;draw();scrollTo(0,0)},
   undo:()=>{const f=undo;$('toast').hidden=true;f?.()},
@@ -410,7 +525,7 @@ const ACT={
   delcheck:b=>{const c=checks.find(x=>x.id===b.dataset.id);if(c)save('checks/'+c.id,null).then(ok=>ok&&toast('Verwijderd.',()=>saveCheck(c)))}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t)return go(t.dataset.tab);const b=e.target.closest('[data-act]');if(b)ACT[b.dataset.act](b)});
-document.addEventListener('change',e=>{const c=e.target.dataset.check,d=e.target.dataset.dayOf;
+document.addEventListener('change',e=>{if(e.target.dataset.geboekt)geboekt(e.target.dataset.geboekt,e.target.checked);const c=e.target.dataset.check,d=e.target.dataset.dayOf;
   if(c){const x=checks.find(y=>y.id===c);x&&saveCheck({...x,done:e.target.checked}).then(ok=>ok||draw())}
   if(d){const i=items.find(y=>y.id===d);e.target.blur();i&&saveItem({...i,day:+e.target.value})}});
 document.addEventListener('toggle',e=>{const h=e.target.dataset?.h;if(h)e.target.open?open.add(h):open.delete(h)},true);
@@ -420,18 +535,20 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form.add');if(!
 
 /* ---- start ---- */
 function note(t){$('note').hidden=!t;$('note').firstElementChild.textContent=t||''}
-function offline(){const c=ls('kopie');if(c){trip=c.trip;items=c.items;checks=c.checks}ready=true;note(c?'Geen verbinding met de planning. Je ziet de laatste versie van dit toestel en kan nu niets aanpassen.':WEB?'De planning kon niet laden. Kijk of je internet hebt en open de pagina opnieuw.':'De planning kan hier niet geladen worden. Log in bij Claude en open de pagina opnieuw.');draw()}
+function offline(){const c=ls('kopie');if(c){trip=c.trip;items=c.items;checks=c.checks;keuzes=c.keuzes||[];tiks=c.tiks||[]}ready=true;note(c?'Geen verbinding met de planning. Je ziet de laatste versie van dit toestel en kan nu niets aanpassen.':WEB?'De planning kon niet laden. Kijk of je internet hebt en open de pagina opnieuw.':'De planning kan hier niet geladen worden. Log in bij Claude en open de pagina opnieuw.');draw()}
 async function start(s){
   if(s?.tab||ls('tab'))tab=s?.tab||ls('tab');if(!TITLES[tab])tab='vandaag';if(s?.drafts)Object.assign(drafts,s.drafts);
   draw();
   const got={};let timer=0;const wacht=()=>timer=setTimeout(()=>{if(!ready)offline()},10000);if(!WEB)wacht();
-  const seen=k=>{got[k]=1;if(got.trip&&got.items&&got.checks){clearTimeout(timer);const first=!ready;ready=true;note('');ls('kopie',{trip,items,checks});redraw();if(first&&s?.dlg)restore(s.dlg)}};
+  const seen=k=>{got[k]=1;if(got.trip&&got.items&&got.checks&&got.opties&&got.tiktoks){clearTimeout(timer);const first=!ready;ready=true;note('');ls('kopie',{trip,items,checks,keuzes,tiks});redraw();if(first&&s?.dlg)restore(s.dlg);deelKlaar()}};
   try{db=WEB?await window.LONDEN_WEB:await window.claude?.use?.('db')}catch(e){}
   if(WEB)wacht(); // op het web pas tellen na het inloggen
   if(!db){clearTimeout(timer);return offline()}
   const bad=()=>{clearTimeout(timer);offline()},rows=q=>q.docs.map(d=>({...d.data(),id:d.id}));
-  db.doc('trip/reis').onSnapshot(d=>{if(d.exists){const x=d.data();trip={start:/^\d{4}-\d\d-\d\d$/.test(x.start)?x.start:'',days:Math.min(21,Math.max(1,x.days|0||3)),people:x.people||[],hotel:x.hotel||''}}seen('trip')},bad);
+  db.doc('trip/reis').onSnapshot(d=>{if(d.exists){const x=d.data();trip={...x,start:/^\d{4}-\d\d-\d\d$/.test(x.start)?x.start:'',days:Math.min(21,Math.max(1,x.days|0||3)),people:x.people||[],hotel:x.hotel||''}}seen('trip')},bad);
   db.collection('items').onSnapshot(q=>{items=rows(q);seen('items')},bad);
+  db.collection('opties').onSnapshot(q=>{keuzes=rows(q);seen('opties')},bad);
+  db.collection('tiktoks').onSnapshot(q=>{tiks=rows(q);seen('tiktoks')},bad);
   db.collection('checks').onSnapshot(q=>{checks=rows(q);seen('checks')},bad);
 }
 const F=['iTitle','iCat','iArea','iDay','iTime','iNote','iLink','tStart','tDays','tPeople','tHotel'];
