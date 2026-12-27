@@ -82,7 +82,7 @@ try{
       const namen=[...new Set($('lWie').value.split(',').map(x=>x.trim()).filter(Boolean))];
       await klok(F.setDoc(c,{name:'Oh my London',app:'londen',color:'#C81E2C',owner:uid(),ownerEmail:mail(),members:[uid()],memberEmails:{[uid()]:mail()},invites:[],created:Date.now()}),20000);
       const b=F.writeBatch(fs); // pas na de agenda zelf, want de regels kijken daar wie lid is
-      b.set(ref(c.id,'trip/reis'),{start:'2027-02-03',days:4,hotel:'',people:namen.map((name,k)=>({id:'p'+(k+1),name}))});
+      b.set(ref(c.id,'trip/reis'),{start:'2027-02-02',days:3,hotel:'',people:namen.map((name,k)=>({id:'p'+(k+1),name}))});
       LIJST.forEach(([group,text,link],k)=>b.set(ref(c.id,'checks/s'+String(k+1).padStart(2,'0')),{group,text,link,done:false,ord:k+1}));
       try{await klok(b.commit(),20000)}catch(x){await F.deleteDoc(c).catch(()=>{});throw x}
       open(c.id);
