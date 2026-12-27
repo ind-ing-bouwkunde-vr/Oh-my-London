@@ -91,6 +91,8 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 .buurt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}.buurt:first-child{border:0}
 .wissel{display:flex;gap:6px;background:var(--pink);border-radius:26px;padding:4px;margin-bottom:18px;max-width:420px}.wissel button{flex:1;border-radius:22px;background:none;font-weight:600}.wissel button[aria-pressed=true]{background:var(--card);color:var(--red)}
 #tikSpeler{display:block;width:100%;height:min(68vh,640px);border:0;border-radius:14px;background:#000}
+.metro{width:28px;height:28px;border-radius:50%;border:5px solid #c81e2c;background:#fff;position:relative;box-shadow:0 0 0 2px #fff}.metro::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:7px;margin-top:-3.5px;background:#1c3f94}.metro.klein{display:inline-block;width:18px;height:18px;border-width:3px;box-shadow:none;margin:0 9px 0 3px;vertical-align:-3px}.metro.klein::after{left:-6px;right:-6px;height:4px;margin-top:-2px}
+.hotelnaam{background:#4a1428;color:#fff;border:0;border-radius:12px;font:700 14px Cabin,sans-serif;padding:4px 10px}.hotelnaam::before{display:none}
 .keus{border:2px solid var(--red)}.prijs{font-size:24px;font-weight:700;line-height:1.1}.prijs span{font-size:14px;font-weight:500;color:var(--soft)}
 .som{display:grid;gap:6px;background:var(--red);color:#fff;border-radius:22px;padding:18px 20px}.som b{font-size:32px;line-height:1.1}
 .uren{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:4px 0}.uren b{white-space:nowrap}
@@ -106,9 +108,9 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 <div id="note" hidden><div class="in"></div></div>
 <main class="in" id="view"><p class="muted">De planning wordt geladen…</p></main>
 <div class="in" id="mapv" hidden style="padding-top:20px;padding-bottom:30px"><div class="chips" id="soort" style="margin-bottom:10px"></div><div class="kol"><div><div id="map"></div>
-<div class="kaartrij"><div class="row"><button class="pri" id="bGeo" data-act="geo" hidden>Toon waar ik ben</button><button class="chip" id="bIdee" data-act="idee" aria-pressed="false">Toon ook ideeën</button></div>
+<div class="kaartrij"><div class="row"><button class="pri" id="bGeo" data-act="geo" hidden>Toon waar ik ben</button><button class="sec" id="bHotel" data-act="toon" data-id="hotel" hidden>Toon ons hotel</button><button class="chip" id="bIdee" data-act="idee" aria-pressed="false">Toon ook ideeën</button><button class="chip" id="bMetro" data-act="metro" aria-pressed="true">Metro</button></div>
 <label><span class="small muted">Kies waar je nu bent, als je locatie niet beschikbaar is</span><select id="basis"></select></label></div></div>
-<section><h2 id="buurtkop">In de buurt</h2><p class="muted small" id="buurtnota"></p><ul class="list" id="buurt"></ul></section></div></div>
+<section><h2 id="buurtkop">In de buurt</h2><p class="muted small" id="buurtnota"></p><ul class="list" id="buurt"></ul><div id="metrovak"><h2 style="margin-top:26px">Metrohaltes</h2><ul class="list" id="metro"></ul></div></section></div></div>
 <nav id="nav" aria-label="Onderdelen"><div>
 <button data-tab="vandaag"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Vandaag</button>
 <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>Dagen</button>
@@ -232,8 +234,13 @@ const OPT=[
 {id:'t-keuze',type:'trein',title:'Dinsdag 2 tot donderdag 4 februari',start:'2027-02-02',days:3,heen:'di 2 feb: 6.41 u. Gent-Sint-Pieters, 7.57 u. Brussel-Zuid, 8.57 u. Londen',terug:'do 4 feb: 19.34 u. Londen, 22.35 u. Brussel-Zuid, daarna de trein naar Gent',prijs:168.4,info:'Samen € 505,20, met de trein van en naar Gent inbegrepen. Dat NMBS-ticket geldt de hele dag, dus je mag ook een vroegere trein naar Brussel nemen.'},
 {id:'h-sevendials',type:'hotel',title:'Seven Dials Hotel',adres:'7 Monmouth Street, Covent Garden',zoek:'Seven Dials Hotel, 7 Monmouth Street, London WC2H 9DA',nachten:2,prijs:295,per:{2:295,3:443},lat:51.51486,lng:-.12678,boek:bk('sevendials'),info:'Score 7,6. Midden in Covent Garden, 300 m van de metro. 1 dubbel en 1 enkel bed, eigen badkamer. Inchecken vanaf 15 u., uitchecken tot 11 u. Niet terugbetaalbaar, of € 311 met gratis annuleren tot 31 januari.'}];
 // Wat jullie op 27 december 2026 kozen. Wordt één keer in de reis gezet, daarna kan je het gewoon weer wijzigen.
-const KEUS=1;
-function zetKeus(){if(!db||!trip.people.length||trip.keus>=KEUS)return;const[t,h]=OPT;save('trip/reis',{...trip,keus:KEUS,trein:t.id,treinOk:false,start:t.start,days:t.days,hotelId:h.id,hotelOk:false,hotel:h.zoek,hotelP:[h.lat,h.lng]})}
+const KEUS=2;let heeftReis=false;
+const RITTEN=[
+{id:'trein-heen',title:'Trein naar Londen',day:1,time:'06:41',naar:'Station Gent-Sint-Pieters',note:'6.41 u. Gent-Sint-Pieters, 7.57 u. Eurostar in Brussel-Zuid, 8.57 u. aankomst in London St Pancras (Londense tijd). Wees 45 tot 60 minuten vooraf in Brussel-Zuid voor de controles. Een vroegere trein uit Gent mag ook.'},
+{id:'trein-terug',title:'Trein naar huis',day:3,time:'19:34',naar:'St Pancras International, London',note:'19.34 u. Eurostar in London St Pancras, 22.35 u. aankomst in Brussel-Zuid, daarna de trein naar Gent. Wees rond 18.30 u. in het station voor de controles.'}];
+async function zetKeus(){if(!db||!heeftReis||trip.keus>=KEUS)return;const[t,h]=OPT,nu={...trip};
+  for(const x of RITTEN)if(!items.some(i=>i.id===x.id)&&!await save('items/'+x.id,{...strip(x),area:'Andere',cat:'zien',idea:'',link:'',hearts:{},made:Date.now(),done:false,booked:nu.trein===t.id&&!!nu.treinOk}))return;
+  save('trip/reis',{...trip,keus:KEUS,trein:t.id,treinOk:trip.trein===t.id&&!!trip.treinOk,start:t.start,days:t.days,hotelId:h.id,hotelOk:trip.hotelId===h.id&&!!trip.hotelOk,hotel:h.zoek,hotelP:[h.lat,h.lng]})}
 const WEB=!!window.LONDEN_WEB;
 const GROUPS=['Regelen','Tickets','Inpakken'];
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('londen.'+k));localStorage.setItem('londen.'+k,JSON.stringify(v))}catch(e){return null}};
@@ -255,7 +262,7 @@ const dayName=(n,short)=>trip.start?cap(fmt(dayDate(n),short?{weekday:'short',da
 const inPlan=i=>i.day>=1&&i.day<=trip.days;
 const ofDay=n=>items.filter(i=>i.day===n&&inPlan(i)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')||(a.made||0)-(b.made||0));
 const hearts=i=>trip.people.filter(p=>i.hearts?.[p.id]);
-const maps=i=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(i.title+(i.area&&i.area!=='Andere'&&i.area!=='Buiten het centrum'?', '+i.area:'')+', London');
+const maps=i=>i.naar?mapsRaw(i.naar):'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(i.title+(i.area&&i.area!=='Andere'&&i.area!=='Buiten het centrum'?', '+i.area:'')+', London');
 const mapsRaw=a=>'https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(a);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 async function save(path,data){
@@ -289,7 +296,7 @@ ${eye(540,262,76)}
 /* ---- schermen ---- */
 const HART='<svg viewBox="0 0 24 24"><path d="M12 20S3.500 15 3.500 8.800A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 1.800C20.500 15 12 20 12 20z"/></svg>';
 const link=i=>/^https:\/\//.test(i.link||'')?` <a href="${esc(i.link)}" target="_blank" rel="noopener">${tikUrl(i.link)?'Bekijk de TikTok':'Open link'}</a>`:'';
-const stop=i=>`<li class="stop ${i.done?'done':''}"><time>${esc(i.time||'–')}</time><div><button class="edit" data-act="item" data-id="${esc(i.id)}"><h3>${esc(i.title)}</h3></button><p class="muted small">${esc(i.area||'')}${i.booked?' · geboekt':''}${link(i)}</p>${i.note?`<p class="small">${esc(i.note)}</p>`:''}</div><a class="go" href="${esc(maps(i))}" target="_blank" rel="noopener" aria-label="Route naar ${esc(i.title)}">Route</a></li>`;
+const stop=i=>`<li class="stop ${i.done?'done':''}"><time>${esc(i.time||'–')}</time><div><button class="edit" data-act="item" data-id="${esc(i.id)}"><h3>${esc(i.title)}</h3></button><p class="muted small">${esc(i.naar?'Trein':i.area||'')}${i.booked?' · geboekt':''}${link(i)}</p>${i.note?`<p class="small">${esc(i.note)}</p>`:''}</div><a class="go" href="${esc(maps(i))}" target="_blank" rel="noopener" aria-label="Route naar ${esc(i.title)}">Route</a></li>`;
 
 function vandaag(){
   const L=londen(),n=trip.start?between(trip.start,L.d)+1:null,on=n>=1&&n<=trip.days,todo=checks.filter(c=>!c.done);
@@ -414,28 +421,42 @@ function maakKaart(){
   map.on('click',e=>{if(!zetId)return;const i=items.find(x=>x.id===zetId);klaarZet();if(i)saveItem({...i,lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6)}).then(ok=>ok&&toast(i.title+' staat op de kaart.'))})}
 const klaarZet=()=>{zetId=null;$('map').classList.remove('zet')};
 function lijstKaart(){
-  const ours=items.map(i=>({i,id:i.id,title:i.title,note:i.note,c:cat(i),...plek(i)}));
+  const ours=items.filter(i=>!i.naar).map(i=>({i,id:i.id,title:i.title,note:i.note,c:cat(i),...plek(i)}));
   const ids=metIdee?IDEAS.filter(x=>!items.some(i=>i.idea===x.k)).map(x=>({i:x,idee:x.k,id:'~'+x.k,title:x.title,note:x.info,c:x.cat,p:[x.lat,x.lng]})):[];
   return[...ours,...ids].filter(x=>soort==='alles'||x.c===soort)}
-const basisP=()=>plaats==='gps'?mijn:plaats?(plaats==='hotel'?trip.hotelP:plek(items.find(i=>i.id===plaats)||{idea:plaats.slice(1)})?.p):null;
+// Metrohaltes. Wandeltijd vanaf het hotel volgens Transport for London, nagekeken op 27 december 2026.
+const METRO=[
+['covent','Covent Garden',51.513093,-.124436,'Piccadilly',4,'Rechtstreeks van en naar St Pancras.'],
+['leicester','Leicester Square',51.511386,-.128426,'Northern en Piccadilly',7,''],
+['tottenham','Tottenham Court Road',51.516426,-.13041,'Central, Northern en Elizabeth',7,''],
+['holborn','Holborn',51.51758,-.120475,'Central en Piccadilly',9,''],
+['kings','King’s Cross St Pancras',51.531683,-.123538,'Piccadilly, Northern, Victoria, Circle, Metropolitan en Hammersmith & City',0,'Hier komt de Eurostar aan. Met de Piccadilly rij je rechtstreeks naar Covent Garden, bij het hotel.'],
+['victoria','Victoria',51.495812,-.143826,'Victoria, Circle en District',0,'Hier zijn Hamilton en Wicked. Vanaf het hotel: Piccadilly tot Green Park, dan Victoria.']]
+  .map(([k,n,a,b,lijn,min,info])=>({id:'metro-'+k,n,p:[a,b],lijn,min,info}));
+let metMetro=true;
+const bijSD=()=>trip.hotelId==='h-sevendials'; // de wandeltijden gelden enkel vanaf dit hotel
+const hotelPunt=()=>{const h=gekozen('hotel');return trip.hotelP||(typeof h?.lat==='number'?[h.lat,h.lng]:null)};
+const basisP=()=>plaats==='gps'?mijn:plaats?(plaats==='hotel'?hotelPunt():plek(items.find(i=>i.id===plaats)||{idea:plaats.slice(1)})?.p):null;
 function kaart(){
-  $('soort').innerHTML=soorten();$('bIdee').setAttribute('aria-pressed',metIdee);$('bGeo').hidden=!WEB;$('bGeo').textContent=plaats==='gps'?'Ga naar mijn plek':'Toon waar ik ben';
+  $('soort').innerHTML=soorten();$('bMetro').setAttribute('aria-pressed',metMetro);$('metrovak').hidden=!metMetro;
+  $('metro').innerHTML=METRO.map(m=>`<li class="buurt"><button class="edit" data-act="toon" data-id="${m.id}"><i class="metro klein"></i>${esc(m.n)}</button><a class="go" style="grid-row:span 2" href="${esc(mapsRaw(m.n+' station, London'))}" target="_blank" rel="noopener" aria-label="Route naar metro ${esc(m.n)}">Route</a><span class="muted small">${m.min&&bijSD()?m.min+' min te voet van het hotel · ':''}${esc(m.lijn)}${m.min?'':'. '+esc(m.info)}</span></li>`).join('');$('bIdee').setAttribute('aria-pressed',metIdee);$('bGeo').hidden=!WEB;$('bGeo').textContent=plaats==='gps'?'Ga naar mijn plek':'Toon waar ik ben';
   if(!window.L){$('map').textContent='De kaart kon niet laden. De lijst werkt wel.'}
   else{if(!map)maakKaart();map.invalidateSize()}
-  const L0=lijstKaart(),van=basisP();
+  const L0=lijstKaart(),van=basisP(),hp=hotelPunt();$('bHotel').hidden=!hp;
   if(document.activeElement!==$('basis')){const opt=(v,t)=>`<option value="${esc(v)}" ${v===plaats?'selected':''}>${esc(t)}</option>`;
-    $('basis').innerHTML='<option value="">Kies een plek</option>'+(plaats==='gps'?opt('gps','Mijn locatie'):'')+(trip.hotelP?opt('hotel','Ons hotel'):'')+(items.length?`<optgroup label="Onze plekken">${items.filter(i=>plek(i)).map(i=>opt(i.id,i.title)).join('')}</optgroup>`:'')+`<optgroup label="Bekende plekken">${IDEAS.filter(x=>x.cat==='zien'||x.cat==='shoppen').map(x=>opt('~'+x.k,x.title)).join('')}</optgroup>`}
+    $('basis').innerHTML='<option value="">Kies een plek</option>'+(plaats==='gps'?opt('gps','Mijn locatie'):'')+(hp?opt('hotel','Ons hotel'):'')+(items.length?`<optgroup label="Onze plekken">${items.filter(i=>plek(i)).map(i=>opt(i.id,i.title)).join('')}</optgroup>`:'')+`<optgroup label="Bekende plekken">${IDEAS.filter(x=>x.cat==='zien'||x.cat==='shoppen').map(x=>opt('~'+x.k,x.title)).join('')}</optgroup>`}
   if(map){laag.clearLayers();pins={};
     L0.filter(x=>x.p).forEach(x=>{const m=L.marker(x.p,{title:x.title,alt:x.title,icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,38],popupAnchor:[0,-34],html:`<div class="pin ${x.vaag?'vaag':''} ${x.idee?'idee':''}" style="width:34px;height:34px;--k:${CATS[x.c][1]}"><svg viewBox="0 0 24 24">${CATS[x.c][2]}</svg></div>`})}).addTo(laag);
       m.bindPopup(`<b>${esc(x.title)}</b><br>${esc(x.note||'')}<br><a class="go" href="${esc(maps(x.i))}" target="_blank" rel="noopener">Route</a>`);pins[x.id]=m});
-    if(trip.hotelP)L.marker(trip.hotelP,{title:'Ons hotel',alt:'Ons hotel',icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,38],popupAnchor:[0,-34],html:'<div class="pin" style="width:34px;height:34px;--k:#4a1428"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></div>'})}).addTo(laag).bindPopup(`<b>Ons hotel</b><br>${esc(trip.hotel)}<br><a class="go" href="${esc(mapsRaw(trip.hotel))}" target="_blank" rel="noopener">Route</a>`);
+    if(hp)pins.hotel=L.marker(hp,{title:'Ons hotel',alt:'Ons hotel',zIndexOffset:900,icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,52],popupAnchor:[0,-46],html:'<div class="pin" style="width:46px;height:46px;--k:#4a1428"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></div>'})}).addTo(laag).bindPopup(`<b>Ons hotel</b><br>${esc(trip.hotel)}<br><a class="go" href="${esc(mapsRaw(trip.hotel))}" target="_blank" rel="noopener">Route</a>`).bindTooltip('Ons hotel',{permanent:true,direction:'right',offset:[20,-28],className:'hotelnaam'});
+    if(metMetro)METRO.forEach(m=>{pins[m.id]=L.marker(m.p,{title:'Metro '+m.n,alt:'Metro '+m.n,zIndexOffset:-200,icon:L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-12],html:'<div class="metro"></div>'})}).addTo(laag).bindPopup(`<b>Metro ${esc(m.n)}</b><br>Lijn: ${esc(m.lijn)}${m.min&&bijSD()?`<br>${m.min} min te voet van het hotel`:''}${m.info?'<br>'+esc(m.info):''}<br><a class="go" href="${esc(mapsRaw(m.n+' station, London'))}" target="_blank" rel="noopener">Route</a>`)});
     if(van){L.marker(van,{interactive:false,zIndexOffset:999,icon:L.divIcon({className:'ik',iconSize:[20,20]})}).addTo(laag)}
-    if(!gepast){const pt=L0.filter(x=>x.p&&x.i.area!=='Buiten het centrum').map(x=>x.p);if(pt.length>1){map.fitBounds(pt,{padding:[40,40],maxZoom:15});gepast=true}}}
+    if(!gepast){const pt=L0.filter(x=>x.p&&x.i.area!=='Buiten het centrum').map(x=>x.p);if(hp)pt.push(hp);if(pt.length===1){map.setView(pt[0],15);gepast=true}if(pt.length>1){map.fitBounds(pt,{padding:[40,40],maxZoom:15});gepast=true}}}
   const rij=L0.map(x=>({...x,d:van&&x.p?afstand(van,x.p):null})).sort((a,b)=>van?(a.d??1e9)-(b.d??1e9):0);
   $('buurtkop').textContent=van?'Dichtst bij jou':'Op de kaart';
   $('buurtnota').textContent=!rij.length?'':van?'Afstand in vogelvlucht, de wandeltijd is een schatting.':'Kies waar je bent, dan staat het dichtste bovenaan.';
-  $('buurt').innerHTML=rij.map(x=>`<li class="buurt"><button class="edit" data-act="toon" data-id="${esc(x.id)}"><i class="dot" style="--k:${CATS[x.c][1]}"></i>${esc(x.title)}</button><a class="go" style="grid-row:span 2" href="${esc(maps(x.i))}" target="_blank" rel="noopener" aria-label="Route naar ${esc(x.title)}">Route</a><span class="muted small">${x.d!=null?ver(x.d)+stap(x.d):esc(x.i.area||'')}${x.idee?' · idee':''}${x.vaag||!x.p?` · juiste plek onbekend <button class="edit small" style="text-decoration:underline;font-size:14px" data-act="zet" data-id="${esc(x.id)}">Aanduiden</button>`:''}</span></li>`).join('')
-    ||`<li class="empty">${soort==='alles'?'Nog geen plekken aangeduid. Geef hartjes bij Wensen, of toon ook de ideeën.':'Niets van deze soort op jullie lijst. Toon ook de ideeën, of kies een andere soort.'}</li>`}
+  $('buurt').innerHTML=(hp?`<li class="buurt"><button class="edit" data-act="toon" data-id="hotel"><i class="dot" style="--k:#4a1428"></i><b>Ons hotel</b></button><a class="go" style="grid-row:span 2" href="${esc(mapsRaw(trip.hotel))}" target="_blank" rel="noopener" aria-label="Route naar ons hotel">Route</a><span class="muted small">${van&&plaats!=='hotel'?ver(afstand(van,hp))+stap(afstand(van,hp)):esc(trip.hotel.split(',')[0])}</span></li>`:'')+(rij.map(x=>`<li class="buurt"><button class="edit" data-act="toon" data-id="${esc(x.id)}"><i class="dot" style="--k:${CATS[x.c][1]}"></i>${esc(x.title)}</button><a class="go" style="grid-row:span 2" href="${esc(maps(x.i))}" target="_blank" rel="noopener" aria-label="Route naar ${esc(x.title)}">Route</a><span class="muted small">${x.d!=null?ver(x.d)+stap(x.d):esc(x.i.area||'')}${x.idee?' · idee':''}${x.vaag||!x.p?` · juiste plek onbekend <button class="edit small" style="text-decoration:underline;font-size:14px" data-act="zet" data-id="${esc(x.id)}">Aanduiden</button>`:''}</span></li>`).join('')
+    ||`<li class="empty">${soort==='alles'?'Nog geen plekken aangeduid. Geef hartjes bij Wensen, of toon ook de ideeën.':'Niets van deze soort op jullie lijst. Toon ook de ideeën, of kies een andere soort.'}</li>`)}
 function toonPin(id){const m=pins[id];if(!m)return;$('map').scrollIntoView({block:'center'});map.setView(m.getLatLng(),Math.max(map.getZoom(),15));m.openPopup()}
 async function zetOpKaart(id){
   const i=items.find(x=>x.id===id);if(!i||!map||zoekend)return;
@@ -516,7 +537,7 @@ const ACT={
   trip:openTrip,close:b=>b.closest('dialog').close(),peek:()=>{peek=!peek;draw();scrollTo(0,0)},
   undo:()=>{const f=undo;$('toast').hidden=true;f?.()},
   new:b=>openItem(null,+b.dataset.day||0),item:b=>openItem(items.find(i=>i.id===b.dataset.id)),
-  area:b=>{area=b.dataset.a;draw()},soort:b=>{soort=b.dataset.k;draw()},idee:()=>{metIdee=!metIdee;draw()},geo,zet:b=>zetOpKaart(b.dataset.id),toon:b=>toonPin(b.dataset.id),
+  area:b=>{area=b.dataset.a;draw()},soort:b=>{soort=b.dataset.k;draw()},idee:()=>{metIdee=!metIdee;draw()},metro:()=>{metMetro=!metMetro;draw()},geo,zet:b=>zetOpKaart(b.dataset.id),toon:b=>toonPin(b.dataset.id),
   ik:b=>{me=b.dataset.id;ls('ik',me);$('dWho').close();pendingHeart?.(me);pendingHeart=null},
   heart:b=>heart(p=>{const i=items.find(x=>x.id===b.dataset.id);if(!i)return;const h={...i.hearts};h[p]?delete h[p]:h[p]=true;saveItem({...i,hearts:h})}),
   idea:b=>heart(p=>{const x=IDEAS.find(y=>y.k===b.dataset.k);saveItem({id:'idee-'+x.k,idea:x.k,title:x.title,area:x.area,cat:x.cat,note:x.info,link:'',hearts:{[p]:true},day:0,time:'',booked:false,done:false,made:Date.now()}).then(ok=>ok&&toast(x.title+' staat bij jullie plekken.'))}),
@@ -546,7 +567,7 @@ async function start(s){
   if(WEB)wacht(); // op het web pas tellen na het inloggen
   if(!db){clearTimeout(timer);return offline()}
   const bad=()=>{clearTimeout(timer);offline()},rows=q=>q.docs.map(d=>({...d.data(),id:d.id}));
-  db.doc('trip/reis').onSnapshot(d=>{if(d.exists){const x=d.data();trip={...x,start:/^\d{4}-\d\d-\d\d$/.test(x.start)?x.start:'',days:Math.min(21,Math.max(1,x.days|0||3)),people:x.people||[],hotel:x.hotel||''}}seen('trip')},bad);
+  db.doc('trip/reis').onSnapshot(d=>{if(d.exists){heeftReis=true;const x=d.data();trip={...x,start:/^\d{4}-\d\d-\d\d$/.test(x.start)?x.start:'',days:Math.min(21,Math.max(1,x.days|0||3)),people:x.people||[],hotel:x.hotel||''}}seen('trip')},bad);
   db.collection('items').onSnapshot(q=>{items=rows(q);seen('items')},bad);
   db.collection('opties').onSnapshot(q=>{keuzes=rows(q);seen('opties')},bad);
   db.collection('tiktoks').onSnapshot(q=>{tiks=rows(q);seen('tiktoks')},bad);
