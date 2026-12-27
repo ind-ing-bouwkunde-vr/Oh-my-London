@@ -91,7 +91,7 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 .buurt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;border-top:1px solid var(--line)}.buurt:first-child{border:0}
 .wissel{display:flex;gap:6px;background:var(--pink);border-radius:26px;padding:4px;margin-bottom:18px;max-width:420px}.wissel button{flex:1;border-radius:22px;background:none;font-weight:600}.wissel button[aria-pressed=true]{background:var(--card);color:var(--red)}
 #tikSpeler{display:block;width:100%;height:min(68vh,640px);border:0;border-radius:14px;background:#000}
-.site a{display:inline-block;padding:4px 0;margin-right:14px;font-weight:600}.gids .stop{grid-template-columns:52px minmax(0,1fr) auto}.stop.boek{grid-template-columns:1fr}
+.site a{display:inline-block;padding:4px 0;margin-right:14px;font-weight:600}
 .metro{width:28px;height:28px;border-radius:50%;border:5px solid #c81e2c;background:#fff;position:relative;box-shadow:0 0 0 2px #fff}.metro::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:7px;margin-top:-3.5px;background:#1c3f94}.metro.klein{display:inline-block;width:18px;height:18px;border-width:3px;box-shadow:none;margin:0 9px 0 3px;vertical-align:-3px}.metro.klein::after{left:-6px;right:-6px;height:4px;margin-top:-2px}
 .hotelnaam{background:#4a1428;color:#fff;border:0;border-radius:12px;font:700 14px Cabin,sans-serif;padding:4px 10px}.hotelnaam::before{display:none}
 .keus{border:2px solid var(--red)}.prijs{font-size:24px;font-weight:700;line-height:1.1}.prijs span{font-size:14px;font-weight:500;color:var(--soft)}
@@ -338,9 +338,8 @@ function dag(n,t,test){
   ${all.length>(next?1:0)?`<section><div class="head"><h2>De hele dag</h2></div><ul class="list">${all.map(stop).join('')}</ul></section>`:''}
   ${trip.hotel?`<a class="btn" href="${esc(mapsRaw(trip.hotel))}" target="_blank" rel="noopener">Terug naar het hotel</a>`:''}`}
 function plan(){
-  const kaartje='<section class="near row"><span style="flex:1 1 200px"><b>Reisgids</b><br>Een voorstel van wat jullie wanneer kunnen doen.</span><button class="pri" data-tab="gids">Bekijk het voorstel</button></section>';
   const los=items.filter(i=>!inPlan(i)).sort((a,b)=>hearts(b).length-hearts(a).length);
-  return `${kaartje}<section><div class="days">${[...Array(trip.days)].map((_,k)=>{const n=k+1,l=ofDay(n),ar=new Set(l.map(i=>i.area)),near=los.filter(i=>ar.has(i.area)&&i.area!=='Andere'&&i.area!=='Buiten het centrum');
+  return `<section><div class="days">${[...Array(trip.days)].map((_,k)=>{const n=k+1,l=ofDay(n),ar=new Set(l.map(i=>i.area)),near=los.filter(i=>ar.has(i.area)&&i.area!=='Andere'&&i.area!=='Buiten het centrum');
   return `<article class="day"><div class="head" style="margin:0"><h2>${esc(dayName(n))}</h2><button class="sec" data-act="new" data-day="${n}" aria-label="Iets toevoegen aan ${esc(dayName(n))}">Toevoegen</button></div>
   ${l.length?`<ul class="list">${l.map(stop).join('')}</ul>`:'<p class="muted" style="padding:12px 0">Nog leeg.</p>'}
   ${near.length?`<div class="near"><b class="small">Ook op jullie lijst en in dezelfde buurt</b><br>${near.map(i=>`<button class="chip" data-act="today" data-id="${esc(i.id)}" data-day="${n}">+ ${esc(i.title)}</button>`).join('')}</div>`:''}</article>`}).join('')}</div></section>
@@ -372,42 +371,6 @@ function ideeen(){
   return `${wissel('ideeen')}<input id="zoekIdee" type="text" autocomplete="off" placeholder="Zoek een plek" aria-label="Zoek in de ideeën" value="${esc(zoekIdee)}" style="margin-bottom:10px;max-width:420px"><div class="chips" style="margin-bottom:2px" id="chips2">${soorten()}</div><div class="chips" style="margin-bottom:2px" id="chips3">${Object.entries(KEN).filter(([k])=>k!=='dicht'||hotelPunt()).map(([k,v])=>`<button class="chip" data-act="ken" data-k="${k}" aria-pressed="${ken.has(k)}">${v[0]}</button>`).join('')}</div>${buurten()}
   <section><div class="head"><h2>${l.length===1?'1 idee':l.length+' ideeën'}</h2>${aan?'<button class="sec" data-act="wisfilter">Filters wissen</button>':''}</div>${l.length?`<div class="wish">${l.map(x=>`<article class="w"><h3>${esc(x.title)}</h3><button class="heart" data-act="idea" data-k="${x.k}" aria-pressed="false" aria-label="${esc(x.title)} bij onze plekken zetten">${HART}</button><p class="muted small"><i class="dot" style="--k:${CATS[x.cat][1]}"></i>${CATS[x.cat][0]}, ${esc(x.area)}</p><p class="small">${esc(x.info)}</p><p class="small site">${web(x.k)}</p></article>`).join('')}</div>`:'<p class="empty">Geen ideeën met deze filters.</p>'}
   <p class="muted small" style="margin-top:14px">${al?`${al===1?'1 idee staat':al+' ideeën staan'} al bij Onze plekken. `:''}Openingsuren volgens visitlondon.com en de websites zelf, op 26 en 27 december 2026. Kijk ze nog eens na voor je gaat.</p></section>`}
-/* ---- reisgids: een voorstel, niets staat vast tot je het in jullie dagen zet ---- */
-const GIDS=[
-{kop:'Aankomen, Covent Garden en Hamilton',uitleg:'Jullie zijn vroeg op, dus deze dag blijft dicht bij het hotel, met een rustpauze voor de musical.',s:[
-['09:15','platform','','Je bent toch in het station. Neem de foto aan het karretje voor de rij lang wordt.'],
-['10:15','','Bagage naar het hotel','Met de Piccadilly-lijn van King’s Cross naar Covent Garden, daarna 4 minuten wandelen. De kamer is klaar vanaf 15 u. Vraag vooraf of jullie de bagage al mogen achterlaten.'],
-['10:45','neals','','Koffie en foto’s in Neal’s Yard, op een paar minuten van het hotel.'],
-['11:15','covent','','Winkeltjes en straatartiesten op en rond de Piazza.'],
-['12:15','sevendials','','Lunch. Iedereen kiest zijn eigen kraampje.'],
-['13:15','british','','Een tiental minuten wandelen. Boek een gratis tijdslot.'],
-['15:15','','Inchecken en uitrusten','De kamer is klaar vanaf 15 u.'],
-['17:00','dishoom','','Vroeg avondeten. Voor 18 u. kan je met 3 reserveren, dat is hier een groot voordeel.'],
-['19:30','hamilton','','Vertrek rond 18.30 u.: Piccadilly-lijn tot Green Park, dan Victoria-lijn tot Victoria. Gedaan rond 22.15 u.']]},
-{kop:'De bekende plekken, uitzicht en Wicked',uitleg:'De volste dag. In één lijn van Westminster naar de Tower, en ’s avonds terug naar Victoria.',s:[
-['09:30','bigben','','Foto’s van op de brug, voor de grote drukte.'],
-['10:20','palace','','Wandel door St James’s Park. De wissel van de wacht is meestal op woensdag om 11 u. De kalender van februari staat nog niet online, dus kijk dat in januari na.'],
-['12:30','borough','','Lunch op de markt. Jubilee-lijn van Green Park naar London Bridge.'],
-['14:15','tbridge','','Langs de Theems ernaartoe wandelen en over de brug. De Tower of London zie je dan van buiten.'],
-['16:00','skygarden','','Gratis uitzicht rond zonsondergang, die is om ongeveer 16.50 u. Tickets kan je boeken vanaf 13 januari.'],
-['17:45','','Avondeten bij Victoria','District- of Circle-lijn van Monument rechtstreeks naar Victoria. Eet iets in de buurt van het theater.'],
-['19:30','wicked','','Vlak bij het station Victoria. Gedaan rond 22.15 u. Liever goedkoper of korter? SIX duurt 80 minuten.']]},
-{kop:'Notting Hill, Camden Market en naar huis',uitleg:'Twee buurten en nog wat winkelen, met genoeg tijd over voor de trein.',s:[
-['09:15','','Uitchecken','Uitchecken kan tot 11 u. Vraag of de bagage in het hotel mag blijven.'],
-['10:00','portobello','','Gekleurde huizen en winkeltjes, rustig in de ochtend. Central-lijn van Tottenham Court Road naar Notting Hill Gate. De grote antiekmarkt is er alleen op zaterdag.'],
-['12:30','camden','','Lunch bij de kraampjes, daarna vintage en winkeltjes. Central-lijn terug naar Tottenham Court Road, dan Northern-lijn naar Camden Town. Reken op een drietal kwartier.'],
-['15:00','liberty','','Northern-lijn naar Tottenham Court Road, dan te voet via Oxford Street. Zijn jullie moe of te laat, sla dit dan over. Rond 16.30 u. wandel je rustig terug naar het hotel.'],
-['17:15','','Bagage halen en naar St Pancras','Piccadilly-lijn van Covent Garden naar King’s Cross. Koop iets te eten in het station en ga rond 18.15 u. door de controle. De poortjes sluiten om 19.04 u.']]}];
-const gidsId=(d,n)=>{const x=GIDS[d].s[n];return x[1]?'idee-'+x[1]:`gids-${d+1}-${n+1}`};
-const gidsItem=(d,n)=>{const x=GIDS[d].s[n];return items.find(i=>x[1]?i.idea===x[1]:i.id===gidsId(d,n))};
-const gidsKlaar=(d,n)=>{const i=gidsItem(d,n);return!!i&&inPlan(i)};
-const gidsZet=(d,n)=>{const[t,k,titel,nota]=GIDS[d].s[n],x=IDEAS.find(y=>y.k===k),oud=gidsItem(d,n);return saveItem({hearts:{},booked:false,done:false,link:'',made:Date.now()+n,idea:k,title:x?.title||titel,area:x?.area||'Andere',cat:x?.cat||'zien',note:nota,...oud,id:oud?.id||gidsId(d,n),day:d+1,time:t})};
-const BOEK=[['Hamilton op dinsdag en Wicked op woensdag','Zo vroeg mogelijk, de goedkope plaatsen gaan eerst weg.','hamilton','wicked'],['Dishoom op dinsdag om 17 u.','Kan tot vier maanden vooraf.','dishoom'],['British Museum op dinsdag om 13.15 u.','Gratis tijdslot.','british'],['Sky Garden op woensdag om 16 u.','Kan vanaf 13 januari. Is het vol, probeer dan Horizon 22.','skygarden','horizon']];
-function gids(){
-  return `<section><p>Een voorstel voor jullie drie dagen, geordend per buurt zodat je weinig heen en weer moet. Er verandert niets aan jullie planning tot je zelf iets toevoegt.</p></section>
-  ${GIDS.map((g,d)=>{const over=g.s.filter((_,n)=>!gidsKlaar(d,n)).length;return d+1>trip.days?'':`<section class="gids"><div class="head"><h2>${esc(dayName(d+1))}</h2>${over?`<button class="pri" data-act="gidsdag" data-d="${d}">Zet ${over===g.s.length?'deze dag':'de rest'} in Dagen</button>`:'<span class="muted small">Staat in Dagen</span>'}</div><h3>${esc(g.kop)}</h3><p class="muted" style="margin:4px 0 8px">${esc(g.uitleg)}</p><ul class="list">${g.s.map(([t,k,titel,nota],n)=>{const naam=IDEAS.find(x=>x.k===k)?.title||titel;return`<li class="stop"><time>${t}</time><div><h3>${esc(naam)}</h3><p class="small">${esc(nota)}</p>${WEBS[k]?`<p class="small site">${web(k)}</p>`:''}</div>${gidsKlaar(d,n)?'<span class="muted small">In Dagen</span>':`<button class="sec" data-act="gidsplek" data-d="${d}" data-n="${n}" aria-label="${esc(naam)} in Dagen zetten">Zet erin</button>`}</li>`}).join('')}</ul></section>`}).join('')}
-  <section><div class="head"><h2>Vooraf te boeken</h2></div><ul class="list">${BOEK.map(([t,u,...ks])=>`<li class="stop boek"><div><h3>${esc(t)}</h3><p class="small">${esc(u)}</p><p class="small site">${ks.map(k=>`<a href="${WEBS[k][0]}" target="_blank" rel="noopener">${esc(IDEAS.find(x=>x.k===k).title)}</a>`).join(' ')}</p></div></li>`).join('')}</ul></section>
-  <section><div class="head"><h2>Als het regent</h2></div><p>Ruil Notting Hill voor het V&amp;A of het Natural History Museum (Piccadilly-lijn naar South Kensington), en Tower Bridge voor Tate Modern. Alle drie gratis. Bij de ideeën vind je nog meer met de filter "Goed bij regen".</p><button class="sec" style="margin-top:12px" data-tab="ideeen">Bekijk de ideeën</button></section>`}
 const isoPlus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)},euro=n=>'€ '+(Math.round(n*100)/100).toLocaleString('nl-BE',{minimumFractionDigits:n%1&&Math.round(n*100)%100?2:0,maximumFractionDigits:2});
 const opties=t=>[...OPT.map(o=>({...o,vast:true,...keuzes.find(k=>k.id===o.id)})),...keuzes.filter(k=>k.type&&k.id.startsWith('eigen-'))].filter(o=>!o.weg&&o.type===t);
 const gekozen=t=>opties(t).find(o=>o.id===(t==='trein'?trip.trein:trip.hotelId));
@@ -441,14 +404,14 @@ function lijst(){
   return `<section><p style="margin-bottom:8px"><b>${d} van ${checks.length}</b> afgevinkt</p><div class="bar"><i style="width:${checks.length?d/checks.length*100:0}%"></i></div></section>
   <div class="days">${GROUPS.map(g=>`<article class="day"><h2>${g}</h2><ul class="list">${checks.filter(c=>c.group===g).sort((a,b)=>(a.ord||0)-(b.ord||0)).map(check).join('')}</ul><form class="add" data-g="${g}"><input id="n_${g}" aria-label="Toevoegen bij ${g}" placeholder="Iets toevoegen" maxlength="140" autocomplete="off" value="${esc(drafts[g]||'')}"><button class="sec">Voeg toe</button></form></article>`).join('')}</div>`}
 
-const TITLES={gids:'Reisgids',ideeen:'Ideeën',tiktoks:'TikToks',opties:'Trein en hotel',kaart:'Kaart',plan:'Dagen',wensen:'Wensen',lijst:'Checklist'};
+const TITLES={ideeen:'Ideeën',tiktoks:'TikToks',opties:'Trein en hotel',kaart:'Kaart',plan:'Dagen',wensen:'Wensen',lijst:'Checklist'};
 function draw(){
   $('hero').hidden=tab!=='vandaag';$('top').hidden=tab==='vandaag';$('title').textContent=TITLES[tab]||'';
-  document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===({opties:'vandaag',tiktoks:'wensen',ideeen:'wensen',gids:'plan'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===({opties:'vandaag',tiktoks:'wensen',ideeen:'wensen'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(!ready){if(tab==='vandaag'&&!$('hero').firstChild)$('hero').innerHTML=SKY+'<div class="in"><h1>Oh my London</h1></div>';return}
   $('view').hidden=tab==='kaart';$('mapv').hidden=tab!=='kaart';if(tab==='kaart')return kaart();
   const a=document.activeElement,fid=a?.id,pos=a?.selectionStart,sx=['chips','chips2','chips3'].map(k=>[k,$(k)?.scrollLeft]);
-  const html={vandaag,plan,wensen,lijst,opties:optiesView,tiktoks,ideeen,gids}[tab]();
+  const html={vandaag,plan,wensen,lijst,opties:optiesView,tiktoks,ideeen}[tab]();
   $('view').innerHTML=html;
   sx.forEach(([k,x])=>{if(x&&$(k))$(k).scrollLeft=x});
   if(fid&&$('view').contains($(fid))){$(fid).focus({preventScroll:true});if(pos!=null&&$(fid).type==='text')$(fid).setSelectionRange(pos,pos)}
@@ -595,9 +558,6 @@ const ACT={
   undo:()=>{const f=undo;$('toast').hidden=true;f?.()},
   new:b=>openItem(null,+b.dataset.day||0),item:b=>openItem(items.find(i=>i.id===b.dataset.id)),
   area:b=>{area=b.dataset.a;draw()},soort:b=>{soort=b.dataset.k;draw()},idee:()=>{metIdee=!metIdee;draw()},ken:b=>{const k=b.dataset.k;ken.has(k)?ken.delete(k):ken.add(k);draw()},wisfilter:()=>{ken.clear();zoekIdee='';area='Alles';soort='alles';draw()},
-  gidsplek:b=>{const d=+b.dataset.d;gidsZet(d,+b.dataset.n).then(ok=>ok&&toast('Staat bij '+dayName(d+1)+'.'))},
-  gidsdag:async b=>{const d=+b.dataset.d,nu=[...items],w=GIDS[d].s.map((_,n)=>n).filter(n=>!gidsKlaar(d,n)),ids=w.map(n=>gidsItem(d,n)?.id||gidsId(d,n));b.disabled=true;
-    const ok=(await Promise.all(w.map(n=>gidsZet(d,n)))).every(Boolean);if(ok)toast(cap(dayName(d+1))+' is ingevuld.',()=>ids.forEach(id=>{const o=nu.find(i=>i.id===id);o?saveItem(o):save('items/'+id,null)}));else draw()},
   metro:()=>{metMetro=!metMetro;draw()},geo,zet:b=>zetOpKaart(b.dataset.id),toon:b=>toonPin(b.dataset.id),
   ik:b=>{me=b.dataset.id;ls('ik',me);$('dWho').close();pendingHeart?.(me);pendingHeart=null},
   heart:b=>heart(p=>{const i=items.find(x=>x.id===b.dataset.id);if(!i)return;const h={...i.hearts};h[p]?delete h[p]:h[p]=true;saveItem({...i,hearts:h})}),
