@@ -100,6 +100,7 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 .keus{border:2px solid var(--red)}.prijs{font-size:24px;font-weight:700;line-height:1.1}.prijs span{font-size:14px;font-weight:500;color:var(--soft)}
 .som{display:grid;gap:6px;background:var(--red);color:#fff;border-radius:22px;padding:18px 20px}.som b{font-size:32px;line-height:1.1}
 .uren{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:4px 0}.uren b{white-space:nowrap}
+.reken{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px 10px;align-items:end;background:var(--pink);border-radius:18px;padding:14px;max-width:480px}.reken label{font-weight:600;font-size:15px}.reken input{font-size:22px;font-weight:700;min-height:54px;margin-top:4px}.reken>span{font-size:22px;font-weight:700;line-height:54px}.reken>p,.reken>div{grid-column:1/-1}
 .kost{width:100%;height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;text-align:left;padding:12px 0;border-radius:6px;line-height:1.35}.kost b{font-size:17px}.kost .small{grid-column:1/-1}.list>li+li>.kost{border-top:1px solid var(--line);border-radius:0}
 fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;font-size:15px}.deel{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;min-height:50px}
 .kaartrij{display:grid;gap:10px;margin:14px 0}
@@ -616,11 +617,12 @@ const isMe=id=>id===me&&trip.people.some(p=>p.id===me);
 const schuldZin=x=>isMe(x.van)?`Jij moet ${naam(x.naar)} nog`:isMe(x.naar)?`${naam(x.van)} moet jou nog`:`${naam(x.van)} moet ${naam(x.naar)} nog`;
 const klaarKost=()=>['trein','hotel'].map(t=>{const o=gekozen(t);if(!o||geld.some(k=>k.bron===t))return null;const p=t==='trein'?o.prijs*groep():hotelSom(o);return p>0?{t,wat:t==='trein'?'Treintickets':o.title,p:Math.round(p*100)/100}:null}).filter(Boolean);
 function kostenView(){
-  if(trip.people.length<2)return`<section class="empty"><h2>Wie gaat er mee?</h2><p style="margin:6px 0 12px">Vul eerst jullie namen in. Dan kan de app bijhouden wie wat betaalde.</p><button class="pri" data-act="trip">Namen invullen</button></section>`;
+  if(trip.people.length<2)return`${omrekenaar()}<section class="empty"><h2>Wie gaat er mee?</h2><p style="margin:6px 0 12px">Vul eerst jullie namen in. Dan kan de app bijhouden wie wat betaalde.</p><button class="pri" data-act="trip">Namen invullen</button></section>`;
   const l=[...geld].sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')||(b.made||0)-(a.made||0)),sch=schulden(),kost=geld.filter(k=>k.soort!=='terug'),tot=kost.reduce((a,k)=>a+k.cent,0),vk=klaarKost(),
     ids=[...new Set([...trip.people.map(p=>p.id),...kost.flatMap(k=>[k.wie,...Object.keys(k.delen||{})])])];
   return `<section class="som">${sch.length?sch.map(x=>`<div><span>${esc(schuldZin(x))}</span><br><b>${eur(x.cent)}</b></div>`).join(''):`<span>${kost.length?'Alles is verrekend':'Nog geen kosten'}</span><b>${eur(0)}</b>`}</section>
   <section class="row"><button class="pri" data-act="nieuwkost">Kost toevoegen</button>${sch.map((x,i)=>`<button class="sec" data-act="terug" data-i="${i}">${sch.length>1?esc(naam(x.van))+' betaalde terug':'Terugbetaald'}</button>`).join('')}</section>
+  ${omrekenaar()}
   ${trip.people.length>groep()?`<section class="near"><p>Bij Reis staan ${trip.people.length} namen: ${esc(trip.people.map(p=>p.name).join(', '))}. Gaat iemand niet mee? Haal die naam dan weg, zodat de kosten juist verdeeld worden.</p><button class="chip" data-act="trip">Namen aanpassen</button></section>`:''}
   ${vk.length?`<section><h2>Al geboekt?</h2><p class="muted small" style="margin:4px 0 10px">Zet erin wie het betaalde. Kijk het bedrag na voor je bewaart.</p><div class="row">${vk.map(x=>`<button class="chip" data-act="klaarkost" data-t="${x.t}">${esc(x.wat)}, ${euro(x.p)}</button>`).join('')}</div></section>`:''}
   <div class="duo"><section><div class="head"><h2>Alle kosten</h2></div>${l.length?`<ul class="list">${l.map(k=>{const d=fmt(dt(k.datum),{weekday:'short',day:'numeric',month:'short'}),D=Object.entries(k.delen||{});
@@ -631,11 +633,21 @@ const meld=(id,t)=>{$(id).textContent=t||'';$(id).hidden=!t};
 // Wie vroeger meeging, blijft bij een oude kost gewoon staan.
 const mensen=k=>{const l=trip.people.map(p=>[p.id,p.name]);if(k)[k.wie,k.naar,...Object.keys(k.delen||{})].forEach(id=>{if(id&&!l.some(x=>x[0]===id))l.push([id,naam(id,k)])});return l};
 const keuzelijst=l=>l.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join('');
-const koersNu=()=>[...geld].filter(k=>k.munt==='GBP').sort((a,b)=>(b.made||0)-(a.made||0))[0]?.koers||KOERS;
+// Dagkoers van de Europese Centrale Bank, hoogstens om de paar uur opgehaald. Zonder internet telt de laatst bekende koers.
+let koers=ls('koers');if(!(koers?.k>.5&&koers.k<3))koers=null;
+async function haalKoers(){if(koers&&Date.now()-koers.op<6*36e5)return;try{const j=await(await fetch('https://api.frankfurter.dev/v1/latest?base=GBP&symbols=EUR')).json(),k=j.rates?.EUR;if(k>.5&&k<3){koers={k,d:j.date,op:Date.now()};ls('koers',koers);if(reken.van)rekenUit();if(tab==='kosten'&&ready)redraw()}}catch(e){}}
+const reken={GBP:'',EUR:'',van:''};
+function rekenUit(){const v=reken.van,n=v==='GBP'?'EUR':'GBP',b=getal(reken[v]);reken[n]=b>=0?(Math.round(b*(v==='GBP'?koersNu():1/koersNu())*100)/100).toFixed(2).replace('.',','):''}
+const omrekenaar=()=>`<section class="reken" aria-label="Pond en euro omrekenen">${[['GBP','Pond (£)'],['EUR','Euro (€)']].map(([m,t])=>`<label>${t}<input type="text" id="reken${m}" data-reken="${m}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(reken[m])}"></label>`).join('<span aria-hidden="true">=</span>')}
+  <p class="small muted">£ 1 is € ${komma(Math.round(koersNu()*1e4)/1e4)}${koers?`, koers van ${esc(fmt(dt(koers.d),{day:'numeric',month:'long'}))}`:''}. Je bank rekent soms iets meer.</p>
+  <div class="row" id="rekenKnop" ${reken.van?'':'hidden'}>${trip.people.length>1?'<button class="chip" data-act="rekenkost">Zet bij kosten</button>':''}<button class="chip" data-act="rekenwis">Wissen</button></div></section>`;
+document.addEventListener('input',e=>{const m=e.target.dataset?.reken;if(!m)return;reken[m]=e.target.value;reken.van=e.target.value.trim()?m:'';const n=m==='GBP'?'EUR':'GBP';if(reken.van)rekenUit();else reken[n]='';$('reken'+n).value=reken[n];$('rekenKnop').hidden=!reken.van});
+document.addEventListener('focusin',e=>{if(e.target.dataset?.reken)e.target.select()});
+const koersNu=()=>koers?.k||[...geld].filter(k=>k.munt==='GBP').sort((a,b)=>(b.made||0)-(a.made||0))[0]?.koers||KOERS;
 function kostVorm(){const p=$('gMunt').value==='GBP',b=getal($('gBedrag').value),k=getal($('gKoers').value,5),eigen=$('gEigen').checked;$('gKoersVak').hidden=!p;$('gOm').textContent=b>0&&k>0?'Dat is '+eur(Math.round(b*k*100))+'.':'Staat op je rekening een ander bedrag in euro? Kies dan Euro en vul dat in.';
   document.querySelectorAll('#gVoor .deel').forEach(d=>{const[v,t]=d.querySelectorAll('input');t.hidden=!eigen||!v.checked});}
 function openKost(k,voor){editG=k?.id||null;bronG=k?.bron||voor?.t||'';meld('gMis');const l=mensen(k);$('gKop').textContent=k?'Kost aanpassen':'Kost toevoegen';$('gWat').value=k?.wat||voor?.wat||'';$('gBedrag').value=k?komma(k.bedrag):voor?komma(voor.p):'';
-  $('gMunt').value=k?.munt||(voor||!trip.start||londen().d<trip.start?'EUR':'GBP');$('gKoers').value=komma(k?.koers||koersNu());$('gWie').innerHTML=keuzelijst(l);$('gWie').value=k?.wie||(isMe(me)?me:l[0][0]);$('gDatum').value=k?.datum||londen().d;$('gEigen').checked=!!k?.eigen;$('gDel').hidden=!k;
+  $('gMunt').value=k?.munt||voor?.munt||(voor||!trip.start||londen().d<trip.start?'EUR':'GBP');$('gKoers').value=komma(k?.koers||koersNu());$('gWie').innerHTML=keuzelijst(l);$('gWie').value=k?.wie||(isMe(me)?me:l[0][0]);$('gDatum').value=k?.datum||londen().d;$('gEigen').checked=!!k?.eigen;$('gDel').hidden=!k;
   $('gVoor').innerHTML=l.map(([id,n])=>`<div class="deel"><label class="tick"><input type="checkbox" value="${esc(id)}" ${!k||k.delen?.[id]?'checked':''}>${esc(n)}</label><input inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Bedrag voor ${esc(n)}" value="${k?.eigen?.[id]?esc(komma(k.eigen[id])):''}"></div>`).join('');kostVorm();$('dKost').showModal()}
 $('fKost').addEventListener('input',()=>{meld('gMis');kostVorm()});
 $('fKost').addEventListener('submit',e=>{e.preventDefault();const oud=geld.find(x=>x.id===editG),b=getal($('gBedrag').value),munt=$('gMunt').value,koers=munt==='GBP'?getal($('gKoers').value,5):1,wat=$('gWat').value.trim(),wie=$('gWie').value;
@@ -653,6 +665,7 @@ $('fTerug').addEventListener('submit',e=>{e.preventDefault();const oud=geld.find
 
 const tikVan=b=>tiks.find(k=>k.id===b.dataset.id);
 const ACT={
+  rekenwis:()=>{reken.GBP=reken.EUR=reken.van='';draw();$('rekenGBP').focus()},rekenkost:()=>{const p=getal(reken[reken.van]);if(!(p>0))return toast('Vul eerst een bedrag in.');const munt=reken.van;heart(()=>openKost(null,{p,munt,wat:''}))},
   nieuwkost:()=>heart(()=>openKost()),klaarkost:b=>{const x=klaarKost().find(k=>k.t===b.dataset.t);x&&heart(()=>openKost(null,x))},terug:b=>{const x=schulden()[+b.dataset.i];x&&openTerug(null,x)},
   kost:b=>{const k=geld.find(x=>x.id===b.dataset.id);k&&(k.soort==='terug'?openTerug(k):openKost(k))},
   kostweg:b=>{const k=geld.find(x=>x.id===editG);if(k)save('kosten/'+k.id,null).then(ok=>{if(ok){b.closest('dialog').close();toast(k.soort==='terug'?'De terugbetaling is verwijderd.':k.wat+' is verwijderd.',()=>save('kosten/'+k.id,strip(k)))}})},
@@ -712,6 +725,7 @@ function restore(d){if(d.w==='dTrip')openTrip();else if(d.w==='dItem')openItem(i
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>{const w=['dItem','dTrip'].find(x=>$(x).open);return{tab,drafts,dlg:w?{w,edit,v:Object.fromEntries(F.map(k=>[k,$(k).value])),b:$('iBooked').checked}:null}});
 hot?.ready?hot.ready(start):start(hot?.data);
+haalKoers();addEventListener('online',haalKoers);document.addEventListener('visibilitychange',()=>{if(!document.hidden)haalKoers()});
 setInterval(()=>{if(ready&&tab==='vandaag'&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches?.('#view *'))draw()},60000);
 }
 </script>
