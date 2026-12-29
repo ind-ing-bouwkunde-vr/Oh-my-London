@@ -93,6 +93,9 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 #tikSpeler{display:block;width:100%;height:min(68vh,640px);border:0;border-radius:14px;background:#000}
 .site a{display:inline-block;padding:4px 0;margin-right:14px;font-weight:600}
 .metro{width:28px;height:28px;border-radius:50%;border:5px solid #c81e2c;background:#fff;position:relative;box-shadow:0 0 0 2px #fff}.metro::after{content:'';position:absolute;left:-8px;right:-8px;top:50%;height:7px;margin-top:-3.5px;background:#1c3f94}.metro.klein{display:inline-block;width:18px;height:18px;border-width:3px;box-shadow:none;margin:0 9px 0 3px;vertical-align:-3px}.metro.klein::after{left:-6px;right:-6px;height:4px;margin-top:-2px}
+.vtab{width:100%;max-width:640px;border-collapse:separate;border-spacing:0 6px;table-layout:fixed}.vtab th{text-align:left;font-size:14px;font-weight:600;padding:0 8px 0 0;vertical-align:middle}.vtab td{padding:0 0 0 6px}.vkeus{width:100%;height:auto;display:block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;line-height:1.3}.vkeus b{font-size:18px;display:block}.vkeus span{font-size:13px;color:var(--soft)}.vkeus[aria-pressed=true],.rit[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.ritten{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}.ritten h3{margin-bottom:6px}.rit{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:5px;min-height:44px;text-align:left}.rit .laag{color:var(--red)}
+.vsom{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;background:var(--pink);border-radius:18px;padding:14px;margin-top:14px}.vsom>div>b{font-size:19px}
 .hotelnaam{background:#4a1428;color:#fff;border:0;border-radius:12px;font:700 14px Cabin,sans-serif;padding:4px 10px}.hotelnaam::before{display:none}
 .keus{border:2px solid var(--red)}.prijs{font-size:24px;font-weight:700;line-height:1.1}.prijs span{font-size:14px;font-weight:500;color:var(--soft)}
 .som{display:grid;gap:6px;background:var(--red);color:#fff;border-radius:22px;padding:18px 20px}.som b{font-size:32px;line-height:1.1}
@@ -243,18 +246,32 @@ s07:[['Boek zodra de tickets vrijkomen, drie weken vooraf. Uren rond zonsonderga
 s08:[['Vergelijk zitplaatsen en prijzen op de officiële site van de Londense theaters.','Aan de TKTS-kiosk op Leicester Square vind je kortingstickets.'],'https://officiallondontheatre.com','Shows bekijken'],
 s09:[['Aangeraden voor het British Museum, het Natural History Museum en het Science Museum. Tate Modern en V&A kan je zo binnen.'],'https://www.britishmuseum.org/visit','British Museum']};
 // Treinen en hotels, prijzen bekeken op 26 en 27 december 2026 (eurostar.com en booking.com). Trein: per persoon heen en terug. Hotel: totaal voor 2 personen.
-const PEIL='26 en 27 december 2026',bk=x=>'https://www.booking.com/hotel/gb/'+x+'.nl.html';
+const PEIL='29 december 2026',bk=x=>'https://www.booking.com/hotel/gb/'+x+'.nl.html';
 const OPT=[
-{id:'t-keuze',type:'trein',title:'Dinsdag 2 tot donderdag 4 februari',start:'2027-02-02',days:3,heen:'di 2 feb: 6.41 u. Gent-Sint-Pieters, 7.57 u. Brussel-Zuid, 8.57 u. Londen',terug:'do 4 feb: 19.34 u. Londen, 22.35 u. Brussel-Zuid, daarna de trein naar Gent',prijs:168.4,info:'Samen € 336,80 voor 2, met de trein van en naar Gent inbegrepen. Dat NMBS-ticket geldt de hele dag, dus je mag ook een vroegere trein naar Brussel nemen.'},
-{id:'h-sevendials',type:'hotel',title:'Seven Dials Hotel',adres:'7 Monmouth Street, Covent Garden',zoek:'Seven Dials Hotel, 7 Monmouth Street, London WC2H 9DA',nachten:2,prijs:250,lat:51.51486,lng:-.12678,boek:bk('sevendials'),info:'Score 7,6. Midden in Covent Garden, 300 m van de metro. Eigen badkamer. Inchecken vanaf 15 u., uitchecken tot 11 u. Prijzen voor 2 personen en 2 nachten op 27 december, niet terugbetaalbaar: € 250 met 1 dubbel bed, € 273 met 2 aparte bedden, of € 227 in het souterrain (nog 1 kamer). Gratis annuleren tot 31 januari kost € 12 tot € 14 meer.'}];
+{id:'t-keuze',type:'trein',days:3},
+{id:'h-sevendials',type:'hotel',title:'Seven Dials Hotel',adres:'7 Monmouth Street, Covent Garden',zoek:'Seven Dials Hotel, 7 Monmouth Street, London WC2H 9DA',nachten:2,prijs:250,lat:51.51486,lng:-.12678,boek:bk('sevendials'),info:'Score 7,6. Midden in Covent Garden, 300 m van de metro. Eigen badkamer. Inchecken vanaf 15 u., uitchecken tot 11 u. Prijzen voor 2 personen en 2 nachten op 29 december, dezelfde voor alle dagen in de vergelijking. Niet terugbetaalbaar: € 250 met 1 dubbel bed, of € 227 in het souterrain, maar die kamer heeft geen ramen. Gratis annuleren tot kort voor de reis kost € 12 tot € 13 meer.'}];
 // Wat jullie op 27 december 2026 kozen. Wordt één keer in de reis gezet, daarna kan je het gewoon weer wijzigen.
 const KEUS=2;let heeftReis=false;
-const RITTEN=[
-{id:'trein-heen',title:'Trein naar Londen',day:1,time:'06:41',naar:'Station Gent-Sint-Pieters',note:'6.41 u. Gent-Sint-Pieters, 7.57 u. Eurostar in Brussel-Zuid, 8.57 u. aankomst in London St Pancras (Londense tijd). Wees 45 tot 60 minuten vooraf in Brussel-Zuid voor de controles. Een vroegere trein uit Gent mag ook.'},
-{id:'trein-terug',title:'Trein naar huis',day:3,time:'19:34',naar:'St Pancras International, London',note:'19.34 u. Eurostar in London St Pancras, 22.35 u. aankomst in Brussel-Zuid, daarna de trein naar Gent. Wees rond 18.15 u. in het station voor de controles, de poortjes sluiten om 19.04 u.'}];
-async function zetKeus(){const terug=items.find(i=>i.id==='trein-terug');if(db&&terug?.note?.includes('Wees rond 18.30 u.'))saveItem({...terug,note:RITTEN[1].note}); // eerder stond hier een te laat uur
-  if(!db||!heeftReis||trip.keus>=KEUS)return;const[t,h]=OPT,nu={...trip};
-  for(const x of RITTEN)if(!items.some(i=>i.id===x.id)&&!await save('items/'+x.id,{...strip(x),area:'Andere',cat:'zien',idea:'',link:'',hearts:{},made:Date.now(),done:false,booked:nu.trein===t.id&&!!nu.treinOk}))return;
+// Treinen vanuit Gent-Sint-Pieters op eurostar.com, 29 december 2026, voor 2 personen in Standard. [vertrek, aankomst, prijs per persoon, Eurostar in Brussel-Zuid]
+const TREIN={
+'2027-02-01':{h:[['06:41','08:57',149.2,'07:57'],['07:44','09:57',199.2,'08:56'],['11:41','13:57',249.2,'12:56'],['13:26','15:57',109.2,'14:52'],['15:26','17:57',129.2,'16:51'],['16:26','18:57',89.2,'17:52'],['17:25','19:57',109.2,'18:52'],['19:41','21:57',109.2,'20:56']],t:[79.2,109.2,58.2,99.2,79.2,99.2,109.2,79.2]},
+'2027-02-02':{h:[['06:41','08:57',89.2,'07:57'],['07:44','09:57',109.2,'08:56'],['11:41','13:57',119.2,'12:56'],['13:26','15:57',68.2,'14:52'],['15:26','17:57',89.2,'16:51'],['16:42','19:00',63.2,'17:56'],['17:25','19:57',89.2,'18:52'],['19:41','21:57',89.2,'20:56']],t:[89.2,119.2,58.2,119.2,99.2,129.2,129.2,119.2]},
+'2027-02-03':{h:[['06:41','08:57',89.2,'07:57'],['07:44','09:57',109.2,'08:56'],['11:41','13:57',109.2,'12:56'],['13:26','15:57',89.2,'14:52'],['15:26','17:57',99.2,'16:51'],['16:42','19:00',63.2,'17:56'],['17:25','19:57',99.2,'18:52'],['19:41','21:57',89.2,'20:56']],t:[119.2,129.2,119.2,179.2,149.2,179.2,199.2,199.2]}};
+const TERUG=[['06:16','10:06','09:13'],['08:16','12:06','11:13'],['09:04','12:56','12:05'],['11:04','14:56','14:05'],['13:04','16:56','16:06'],['15:04','18:56','18:05'],['18:04','21:56','21:09'],['19:34','23:34','22:35']];
+for(const d of Object.values(TREIN))d.t=d.t.map((p,n)=>[TERUG[n][0],TERUG[n][1],p,TERUG[n][2]]);
+const treinNu=()=>TREIN[trip.treinUren?.start]?trip.treinUren:{start:'2027-02-02',h:'06:41',t:'19:34'};
+const uur=t=>t.replace(/^0/,'').replace(':','.')+' u.',kort=(s,n)=>fmt(new Date(+dt(s)+n*864e5),{weekday:'short',day:'numeric',month:'short'});
+const ritH=u=>TREIN[u.start].h.find(x=>x[0]===u.h),ritT=u=>TREIN[u.start].t.find(x=>x[0]===u.t),ritPrijs=u=>Math.round((ritH(u)[2]+ritT(u)[2])*100)/100;
+const min=(t,n)=>{const[a,b]=t.split(':').map(Number),m=a*60+b-n;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const lang=(s,n)=>cap(fmt(new Date(+dt(s)+n*864e5),{weekday:'long'}));
+function treinOptie(){const u=treinNu(),h=ritH(u),t=ritT(u);return{title:lang(u.start,0)+' tot '+lang(u.start,2).toLowerCase()+' '+fmt(new Date(+dt(u.start)+2*864e5),{day:'numeric',month:'long'}),start:u.start,days:3,prijs:ritPrijs(u),heen:`${kort(u.start,0)}: ${uur(h[0])} Gent-Sint-Pieters, ${uur(h[3])} Brussel-Zuid, ${uur(h[1])} Londen`,terug:`${kort(u.start,2)}: ${uur(t[0])} Londen, ${uur(t[3])} Brussel-Zuid, ${uur(t[1])} Gent-Sint-Pieters`,info:`Samen ${euro(ritPrijs(u)*2)} voor 2, met de trein van en naar Gent inbegrepen. Dat NMBS-ticket geldt de hele dag, dus je mag ook een andere trein tussen Gent en Brussel nemen.`}}
+// De twee ritten zoals ze in Dagen staan.
+const ritten=u=>{const h=ritH(u),t=ritT(u);return[
+{id:'trein-heen',title:'Trein naar Londen',day:1,time:h[0],naar:'Station Gent-Sint-Pieters',note:`${uur(h[0])} Gent-Sint-Pieters, ${uur(h[3])} Eurostar in Brussel-Zuid, ${uur(h[1])} aankomst in London St Pancras (Londense tijd). Wees 45 tot 60 minuten vooraf in Brussel-Zuid voor de controles. Een vroegere trein uit Gent mag ook.`},
+{id:'trein-terug',title:'Trein naar huis',day:3,time:t[0],naar:'St Pancras International, London',note:`${uur(t[0])} Eurostar in London St Pancras, ${uur(t[3])} aankomst in Brussel-Zuid, ${uur(t[1])} in Gent. Wees rond ${uur(min(t[0],75))} in het station voor de controles, de poortjes sluiten om ${uur(min(t[0],30))}`}]};
+async function zetKeus(){const terug=items.find(i=>i.id==='trein-terug');if(db&&terug?.note?.includes('Wees rond 18.30 u.'))saveItem({...terug,note:ritten(treinNu())[1].note}); // eerder stond hier een te laat uur
+  if(!db||!heeftReis||trip.keus>=KEUS)return;const h=OPT[1],t={id:'t-keuze',start:'2027-02-02',days:3},nu={...trip};
+  for(const x of ritten(treinNu()))if(!items.some(i=>i.id===x.id)&&!await save('items/'+x.id,{...strip(x),area:'Andere',cat:'zien',idea:'',link:'',hearts:{},made:Date.now(),done:false,booked:nu.trein===t.id&&!!nu.treinOk}))return;
   save('trip/reis',{...trip,keus:KEUS,trein:t.id,treinOk:trip.trein===t.id&&!!trip.treinOk,start:t.start,days:t.days,hotelId:h.id,hotelOk:trip.hotelId===h.id&&!!trip.hotelOk,hotel:h.zoek,hotelP:[h.lat,h.lng]})}
 const WEB=!!window.LONDEN_WEB;
 const GROUPS=['Regelen','Tickets','Inpakken'];
@@ -372,14 +389,14 @@ function ideeen(){
   <section><div class="head"><h2>${l.length===1?'1 idee':l.length+' ideeën'}</h2>${aan?'<button class="sec" data-act="wisfilter">Filters wissen</button>':''}</div>${l.length?`<div class="wish">${l.map(x=>`<article class="w"><h3>${esc(x.title)}</h3><button class="heart" data-act="idea" data-k="${x.k}" aria-pressed="false" aria-label="${esc(x.title)} bij onze plekken zetten">${HART}</button><p class="muted small"><i class="dot" style="--k:${CATS[x.cat][1]}"></i>${CATS[x.cat][0]}, ${esc(x.area)}</p><p class="small">${esc(x.info)}</p><p class="small site">${web(x.k)}</p></article>`).join('')}</div>`:'<p class="empty">Geen ideeën met deze filters.</p>'}
   <p class="muted small" style="margin-top:14px">${al?`${al===1?'1 idee staat':al+' ideeën staan'} al bij Onze plekken. `:''}Openingsuren volgens visitlondon.com en de websites zelf, op 26 en 27 december 2026. Kijk ze nog eens na voor je gaat.</p></section>`}
 const isoPlus=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)},euro=n=>'€ '+(Math.round(n*100)/100).toLocaleString('nl-BE',{minimumFractionDigits:n%1&&Math.round(n*100)%100?2:0,maximumFractionDigits:2});
-const opties=t=>[...OPT.map(o=>({...o,vast:true,...keuzes.find(k=>k.id===o.id)})),...keuzes.filter(k=>k.type&&k.id.startsWith('eigen-'))].filter(o=>!o.weg&&o.type===t);
+const opties=t=>[...OPT.map(o=>({...o,...(o.id==='t-keuze'?treinOptie():{}),vast:true,...keuzes.find(k=>k.id===o.id)})),...keuzes.filter(k=>k.type&&k.id.startsWith('eigen-'))].filter(o=>!o.weg&&o.type===t);
 const gekozen=t=>opties(t).find(o=>o.id===(t==='trein'?trip.trein:trip.hotelId));
 const groep=()=>2; // Axelle en 1 vriendin (27 december 2026)
 const optLink=o=>{const s=trip.start||'2027-02-03',n=Math.max(1,trip.days-1),p=groep();
   if(o.link)return/^https:\/\//.test(o.link)?o.link:'';
   if(o.bnb)return`https://www.airbnb.be/rooms/${o.bnb}?check_in=${s}&check_out=${isoPlus(s,n)}&adults=${p}`;
   if(o.boek)return`${o.boek}?checkin=${s}&checkout=${isoPlus(s,n)}&group_adults=${p}&no_rooms=1&group_children=0&selected_currency=EUR`;
-  return o.vast&&o.type==='trein'?`https://www.eurostar.com/search/be-nl?adult=${p}&origin=8814001&destination=7015400&outbound=${o.start}&inbound=${isoPlus(o.start,o.days-1)}`:''};
+  return o.vast&&o.type==='trein'?`https://www.eurostar.com/search/be-nl?adult=${p}&origin=8892007&destination=7015400&outbound=${o.start}&inbound=${isoPlus(o.start,o.days-1)}`:''};
 const nachten=()=>{const t=gekozen('trein');return Math.max(1,(t?.days||trip.days)-1)};
 const hotelSom=o=>o.per?.[nachten()]||o.prijs/(o.nachten||1)*nachten();
 function kaartje(o){
@@ -392,10 +409,28 @@ function kaartje(o){
   <div class="row" style="margin-top:6px"><button class="${ik?'sec':'pri'}" data-act="kies" data-id="${esc(o.id)}">${ik?'Toch niet':'Deze kiezen'}</button>${l?`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">Prijs en boeken</a>`:''}</div>
   ${ik?`<p><label class="tick" style="display:flex"><input type="checkbox" data-geboekt="${o.type}" ${ok?'checked':''}><b>Geboekt</b></label></p>`:''}</article>`}
 const groepen=k=>k==='trein'?opties(k).length>3?[['Twee dagen',opties(k).filter(o=>o.days<=2)],['Langer',opties(k).filter(o=>!(o.days<=2))]]:[['',opties(k)]]:[['',opties(k)]];
+let vgl=null;
+const zelfde=(a,b)=>a.start===b.start&&a.h===b.h&&a.t===b.t;
+const goedkoopst=start=>{const m=l=>l.reduce((a,b)=>b[2]<a[2]?b:a);return{start,h:m(TREIN[start].h)[0],t:m([...TREIN[start].t].reverse())[0]}}; // bij gelijke prijs de latere terugrit
+const inLonden=u=>{const[a,b]=ritH(u)[1].split(':').map(Number),[c,d]=u.t.split(':').map(Number),m=2880+c*60+d-a*60-b;return`${Math.floor(m/1440)===1?'1 dag':Math.floor(m/1440)+' dagen'} en ${Math.round(m%1440/60)} uur`};
+function vergelijk(){
+  const u=vgl||treinNu(),nu=trip.trein==='t-keuze'&&zelfde(u,treinNu()),D=TREIN[u.start],dagen=s=>kort(s,0).split(' ')[0]+' tot '+kort(s,2),cel=x=>`<td><button class="vkeus" data-act="vgl" data-s="${x.start}" data-h="${x.h}" data-t="${x.t}" aria-pressed="${zelfde(x,u)}"><b>${euro(ritPrijs(x))}</b><span>heen ${uur(x.h)}<br>terug ${uur(x.t)}</span></button></td>`;
+  const rij=(l,k,kop)=>{const laag=Math.min(...l.map(x=>x[2]));return`<div role="group" aria-label="${kop}"><h3>${kop}</h3>${l.map(x=>`<button class="rit" data-act="vgl" data-${k}="${x[0]}" aria-pressed="${x[0]===u[k]}"><span><b>${uur(x[0])}</b> <span class="muted small">aankomst ${uur(x[1])}</span></span><b class="${x[2]===laag?'laag':''}">${euro(x[2])}</b></button>`).join('')}</div>`};
+  return `<section id="vergelijk"><div class="head"><h2>Treinen vergelijken</h2></div><p class="small muted" style="margin-bottom:12px">Per persoon, heen en terug vanuit Gent-Sint-Pieters. Prijzen van 29 december 2026, voor 2 personen.</p>
+  <table class="vtab"><thead><tr><th>Dagen</th><th>Langst in Londen</th><th>Goedkoopste uren</th></tr></thead><tbody>${Object.keys(TREIN).map(s=>`<tr><th>${esc(dagen(s))}</th>${cel({start:s,h:'06:41',t:'19:34'})}${cel(goedkoopst(s))}</tr>`).join('')}</tbody></table>
+  <h3 style="margin:22px 0 8px">Of kies zelf je uren</h3><div class="chips" style="margin-bottom:8px">${Object.keys(TREIN).map(s=>`<button class="chip" data-act="vgl" data-s="${s}" aria-pressed="${s===u.start}">${esc(dagen(s))}</button>`).join('')}</div>
+  <div class="ritten">${rij(D.h,'h','Heen, '+esc(kort(u.start,0)))}${rij(D.t,'t','Terug, '+esc(kort(u.start,2)))}</div>
+  <div class="vsom"><div><b>${euro(ritPrijs(u))} per persoon</b><br><span class="small">${euro(ritPrijs(u)*2)} samen, ${inLonden(u)} in Londen</span></div><div class="row">${nu?'<b>Dit is jullie keuze</b>':'<button class="pri" data-act="treinkies">Deze trein kiezen</button>'}<a class="btn" href="https://www.eurostar.com/search/be-nl?adult=2&origin=8892007&destination=7015400&outbound=${u.start}&inbound=${isoPlus(u.start,2)}" target="_blank" rel="noopener">Bekijk op Eurostar</a></div></div></section>`}
+async function treinKies(){
+  const u=vgl||treinNu(),oud={...trip},ritOud=['trein-heen','trein-terug'].map(id=>items.find(i=>i.id===id)),k=keuzes.find(x=>x.id==='t-keuze');
+  if(k&&k.prijs!=null)await save('opties/t-keuze',{hearts:k.hearts||{}}); // een zelf ingevulde prijs hoort bij de vorige trein
+  if(!await save('trip/reis',{...trip,trein:'t-keuze',treinOk:false,treinUren:u,start:u.start,days:3}))return;
+  await Promise.all(ritten(u).map((x,n)=>saveItem({area:'Andere',cat:'zien',idea:'',link:'',hearts:{},made:Date.now(),...ritOud[n],...x,done:false,booked:false})));
+  vgl=null;draw();toast('Gekozen. De treinen in Dagen zijn aangepast.',()=>{save('trip/reis',oud);if(k&&k.prijs!=null)save('opties/t-keuze',strip(k));ritOud.forEach((x,n)=>x?saveItem(x):save('items/'+['trein-heen','trein-terug'][n],null))})}
 function optiesView(){
   const t=gekozen('trein'),h=gekozen('hotel'),p=groep(),pp=(t?t.prijs:0)+(h?hotelSom(h)/p:0),blok=(k,titel)=>`<section><div class="head"><h2>${titel}</h2><button class="sec" data-act="nieuwopt" data-t="${k}">Zelf toevoegen</button></div>${groepen(k).map(([kop,l])=>l.length?`${kop?`<h3 style="margin:20px 0 10px">${kop}</h3>`:''}<div class="wish">${l.sort((a,b)=>hearts(b).length-hearts(a).length||a.prijs-b.prijs).map(kaartje).join('')}</div>`:'').join('')||'<p class="empty">Nog geen opties.</p>'}</section>`;
   return `<section class="som">${t||h?`<span>${t&&h?'Trein en hotel samen':t?'Trein, nog zonder hotel':'Hotel, nog zonder trein'}</span><b>${h&&nachten()!==(h.nachten||1)?'± ':''}${euro(pp)} per persoon</b><span>${[t&&'Trein '+euro(t.prijs),h&&'Hotel '+euro(hotelSom(h)/p)].filter(Boolean).join(' + ')}, met ${p===1?'1 persoon':p+' personen'}</span>`:'<b>Kies een trein en een hotel</b><span>Dan zie je hier wat het per persoon kost. Geef hartjes om samen te beslissen.</span>'}</section>
-  ${blok('trein','Trein')}${blok('hotel','Hotel')}<p class="muted small">Prijzen van ${PEIL} van eurostar.com en booking.com. Ze veranderen vaak: kijk via “Prijs en boeken” en pas de prijs aan door op de naam te drukken.</p>`}
+  ${vergelijk()}${blok('trein','Jullie trein')}${blok('hotel','Hotel')}<p class="muted small">Prijzen van ${PEIL} van eurostar.com en booking.com. Ze veranderen vaak: kijk via “Prijs en boeken” en pas de prijs aan door op de naam te drukken.</p>`}
 const optStatus=()=>{const t=gekozen('trein'),h=gekozen('hotel');return[t?`<b>Trein</b>: ${esc(t.title)}${trip.treinOk?', geboekt':''}${t.heen?`<br><span class="small muted">Heen ${esc(t.heen)}<br>Terug ${esc(t.terug)}</span>`:''}`:'<b>Trein</b>: nog kiezen',h?`<b>Hotel</b>: ${esc(h.title)}${trip.hotelOk?', geboekt':''}`:'<b>Hotel</b>: nog kiezen'].join('<br>')};
 const check=c=>`<li class="c ${c.done?'done':''}"><input type="checkbox" id="c_${esc(c.id)}" data-check="${esc(c.id)}" ${c.done?'checked':''}><label for="c_${esc(c.id)}"><span>${esc(c.text)}</span>${link(c)}</label><button class="x" data-act="delcheck" data-id="${esc(c.id)}" aria-label="${esc(c.text)} verwijderen">×</button>${HELP[c.id]&&!c.done?`<details data-h="${esc(c.id)}" ${open.has(c.id)?'open':''}><summary>Zo regel je dit</summary><ul>${HELP[c.id][0].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${c.id==='s03'||c.id==='s04'?'<button class="sec" data-tab="opties" style="margin:4px 10px 8px 0">Bekijk de opties</button>':''}${HELP[c.id][1]?`<a href="${HELP[c.id][1]}" target="_blank" rel="noopener">${esc(HELP[c.id][2])}</a>`:''}</details>`:''}</li>`;
 const drafts={};
@@ -557,7 +592,8 @@ const ACT={
   trip:openTrip,close:b=>b.closest('dialog').close(),peek:()=>{peek=!peek;draw();scrollTo(0,0)},
   undo:()=>{const f=undo;$('toast').hidden=true;f?.()},
   new:b=>openItem(null,+b.dataset.day||0),item:b=>openItem(items.find(i=>i.id===b.dataset.id)),
-  area:b=>{area=b.dataset.a;draw()},soort:b=>{soort=b.dataset.k;draw()},idee:()=>{metIdee=!metIdee;draw()},ken:b=>{const k=b.dataset.k;ken.has(k)?ken.delete(k):ken.add(k);draw()},wisfilter:()=>{ken.clear();zoekIdee='';area='Alles';soort='alles';draw()},
+  area:b=>{area=b.dataset.a;draw()},soort:b=>{soort=b.dataset.k;draw()},idee:()=>{metIdee=!metIdee;draw()},vgl:b=>{const u={...(vgl||treinNu())},{s,h,t}=b.dataset;if(s&&s!==u.start){u.start=s;if(!ritH(u))u.h=TREIN[s].h.find(x=>x[0]>=u.h)?.[0]||TREIN[s].h[0][0]}if(h)u.h=h;if(t)u.t=t;vgl=u;draw()},treinkies:treinKies,
+  ken:b=>{const k=b.dataset.k;ken.has(k)?ken.delete(k):ken.add(k);draw()},wisfilter:()=>{ken.clear();zoekIdee='';area='Alles';soort='alles';draw()},
   metro:()=>{metMetro=!metMetro;draw()},geo,zet:b=>zetOpKaart(b.dataset.id),toon:b=>toonPin(b.dataset.id),
   ik:b=>{me=b.dataset.id;ls('ik',me);$('dWho').close();pendingHeart?.(me);pendingHeart=null},
   heart:b=>heart(p=>{const i=items.find(x=>x.id===b.dataset.id);if(!i)return;const h={...i.hearts};h[p]?delete h[p]:h[p]=true;saveItem({...i,hearts:h})}),
