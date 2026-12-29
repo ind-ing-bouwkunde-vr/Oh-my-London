@@ -42,8 +42,8 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;bord
 a.btn.pri{background:var(--red);color:#fff}
 a{color:inherit}
 #nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-#nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-#nav button{display:grid;justify-items:center;gap:1px;padding:5px 0;font-size:14px;font-weight:600;color:var(--soft);min-height:54px}
+#nav div{max-width:600px;margin:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+#nav button{display:grid;justify-items:center;gap:1px;padding:5px 0;font-size:clamp(11.5px,3.5vw,14px);font-weight:600;color:var(--soft);min-height:54px}
 #nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #nav [aria-current]{color:var(--red)}
 .now{background:var(--red);color:#fff;border-radius:22px;padding:20px;display:grid;gap:8px}
@@ -100,6 +100,8 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 .keus{border:2px solid var(--red)}.prijs{font-size:24px;font-weight:700;line-height:1.1}.prijs span{font-size:14px;font-weight:500;color:var(--soft)}
 .som{display:grid;gap:6px;background:var(--red);color:#fff;border-radius:22px;padding:18px 20px}.som b{font-size:32px;line-height:1.1}
 .uren{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:4px 0}.uren b{white-space:nowrap}
+.kost{width:100%;height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;text-align:left;padding:12px 0;border-radius:6px;line-height:1.35}.kost b{font-size:17px}.kost .small{grid-column:1/-1}.list>li+li>.kost{border-top:1px solid var(--line);border-radius:0}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;font-size:15px}.deel{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;min-height:50px}
 .kaartrij{display:grid;gap:10px;margin:14px 0}
 @media(min-width:820px){#mapv .kol{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:start}}
 .empty{background:var(--pink);border-radius:18px;padding:18px}
@@ -121,6 +123,7 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 <button data-tab="kaart"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="9" r="2.500"/></svg>Kaart</button>
 <button data-tab="wensen"><svg viewBox="0 0 24 24"><path d="M12 20S3.500 15 3.500 8.800A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 1.800C20.500 15 12 20 12 20z"/></svg>Wensen</button>
 <button data-tab="lijst"><svg viewBox="0 0 24 24"><path d="M4 6l2 2 3-4M4 14l2 2 3-4M13 6h8M13 14h8M13 20h8"/></svg>Checklist</button>
+<button data-tab="kosten"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8.500a5 5 0 1 0 0 7M6.500 11h6.500M6.500 13.500h6"/></svg>Kosten</button>
 </div></nav>
 
 <dialog id="dItem"><form method="dialog" id="fItem"><h2 id="itemKop">Plek toevoegen</h2>
@@ -158,7 +161,23 @@ details ul{margin:0 0 6px;padding-left:18px}details li{margin-bottom:5px}
 <dialog id="dKijk"><h2 id="kijkKop"></h2><iframe id="tikSpeler" title="TikTok" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
 <div class="row" style="margin-top:14px"><button class="pri" type="button" data-act="close">Sluiten</button><a class="btn" id="kijkLink" target="_blank" rel="noopener">Openen in TikTok</a></div></dialog>
 
-<dialog id="dWho"><h2>Wie ben jij?</h2><p class="muted" style="margin:6px 0 14px">Zo komt je hartje op de juiste naam. Dit toestel onthoudt het.</p><div class="row" id="who"></div></dialog>
+<dialog id="dKost"><form method="dialog" id="fKost"><h2 id="gKop"></h2>
+<label>Waarvoor?<input id="gWat" required maxlength="80" autocomplete="off" placeholder="Bijvoorbeeld: avondeten Dishoom"></label>
+<div class="two"><label>Bedrag<input id="gBedrag" required inputmode="decimal" autocomplete="off" placeholder="0,00"></label><label>Munt<select id="gMunt"><option value="GBP">Pond (£)</option><option value="EUR">Euro (€)</option></select></label></div>
+<div id="gKoersVak"><label>1 pond is hoeveel euro?<input id="gKoers" inputmode="decimal" autocomplete="off"></label><p class="small muted" id="gOm" style="margin-top:4px"></p></div>
+<div class="two"><label>Wie betaalde?<select id="gWie"></select></label><label>Datum<input id="gDatum" type="date" required></label></div>
+<fieldset><legend>Voor wie?</legend><div id="gVoor"></div><label class="tick"><input type="checkbox" id="gEigen">Ieder een ander bedrag</label></fieldset>
+<p id="gMis" role="alert" style="color:var(--red);font-weight:600" hidden></p>
+<div class="row"><button class="pri" value="ok">Bewaren</button><button class="sec" type="button" data-act="close">Annuleren</button><button type="button" id="gDel" data-act="kostweg">Verwijderen</button></div></form></dialog>
+
+<dialog id="dTerug"><form method="dialog" id="fTerug"><h2>Terugbetaling</h2>
+<div class="two"><label>Van<select id="rVan"></select></label><label>Aan<select id="rNaar"></select></label></div>
+<div class="two"><label>Bedrag in euro<input id="rBedrag" required inputmode="decimal" autocomplete="off"></label><label>Datum<input id="rDatum" type="date" required></label></div>
+<p class="small muted">De app betaalt niets zelf. Je noteert hier wat jullie al hebben overgeschreven of cash gaven.</p>
+<p id="rMis" role="alert" style="color:var(--red);font-weight:600" hidden></p>
+<div class="row"><button class="pri" value="ok">Bewaren</button><button class="sec" type="button" data-act="close">Annuleren</button><button type="button" id="rDel" data-act="kostweg">Verwijderen</button></div></form></dialog>
+
+<dialog id="dWho"><h2>Wie ben jij?</h2><p class="muted" style="margin:6px 0 14px">Zo komt alles op de juiste naam. Dit toestel onthoudt het.</p><div class="row" id="who"></div></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script src="leaflet.js"></script>
@@ -277,7 +296,7 @@ const WEB=!!window.LONDEN_WEB;
 const GROUPS=['Regelen','Tickets','Inpakken'];
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('londen.'+k));localStorage.setItem('londen.'+k,JSON.stringify(v))}catch(e){return null}};
 
-let db=null,ready=false,trip={start:'',days:3,people:[],hotel:''},items=[],checks=[],keuzes=[],editO=null,tiks=[],editK=null,uitTik=null,tab='vandaag',area='Alles',soort='alles',metIdee=false,plaats=null,open=new Set(),edit=null,peek=false,pendingHeart=null,undo=null,toastT;
+let db=null,ready=false,trip={start:'',days:3,people:[],hotel:''},items=[],checks=[],keuzes=[],editO=null,tiks=[],editK=null,uitTik=null,geld=[],editG=null,bronG='',tab='vandaag',area='Alles',soort='alles',metIdee=false,plaats=null,open=new Set(),edit=null,peek=false,pendingHeart=null,undo=null,toastT;
 let me=ls('ik');
 
 /* ---- datums ---- */
@@ -439,14 +458,14 @@ function lijst(){
   return `<section><p style="margin-bottom:8px"><b>${d} van ${checks.length}</b> afgevinkt</p><div class="bar"><i style="width:${checks.length?d/checks.length*100:0}%"></i></div></section>
   <div class="days">${GROUPS.map(g=>`<article class="day"><h2>${g}</h2><ul class="list">${checks.filter(c=>c.group===g).sort((a,b)=>(a.ord||0)-(b.ord||0)).map(check).join('')}</ul><form class="add" data-g="${g}"><input id="n_${g}" aria-label="Toevoegen bij ${g}" placeholder="Iets toevoegen" maxlength="140" autocomplete="off" value="${esc(drafts[g]||'')}"><button class="sec">Voeg toe</button></form></article>`).join('')}</div>`}
 
-const TITLES={ideeen:'Ideeën',tiktoks:'TikToks',opties:'Trein en hotel',kaart:'Kaart',plan:'Dagen',wensen:'Wensen',lijst:'Checklist'};
+const TITLES={ideeen:'Ideeën',tiktoks:'TikToks',opties:'Trein en hotel',kaart:'Kaart',plan:'Dagen',wensen:'Wensen',lijst:'Checklist',kosten:'Kosten'};
 function draw(){
   $('hero').hidden=tab!=='vandaag';$('top').hidden=tab==='vandaag';$('title').textContent=TITLES[tab]||'';
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===({opties:'vandaag',tiktoks:'wensen',ideeen:'wensen'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(!ready){if(tab==='vandaag'&&!$('hero').firstChild)$('hero').innerHTML=SKY+'<div class="in"><h1>Oh my London</h1></div>';return}
   $('view').hidden=tab==='kaart';$('mapv').hidden=tab!=='kaart';if(tab==='kaart')return kaart();
   const a=document.activeElement,fid=a?.id,pos=a?.selectionStart,sx=['chips','chips2','chips3'].map(k=>[k,$(k)?.scrollLeft]);
-  const html={vandaag,plan,wensen,lijst,opties:optiesView,tiktoks,ideeen}[tab]();
+  const html={vandaag,plan,wensen,lijst,opties:optiesView,tiktoks,ideeen,kosten:kostenView}[tab]();
   $('view').innerHTML=html;
   sx.forEach(([k,x])=>{if(x&&$(k))$(k).scrollLeft=x});
   if(fid&&$('view').contains($(fid))){$(fid).focus({preventScroll:true});if(pos!=null&&$(fid).type==='text')$(fid).setSelectionRange(pos,pos)}
@@ -578,8 +597,65 @@ function kies(id){const o=optie(id),oud={...trip};if(!o)return;let n;
   save('trip/reis',n).then(ok=>ok&&toast(o.type==='trein'?(n.trein?(o.start?'Gekozen. De dagen van jullie reis zijn aangepast.':'Gekozen.'):'Trein niet meer gekozen.'):(n.hotelId?'Gekozen. Het hotel staat ook op de kaart.':'Hotel niet meer gekozen.'),()=>save('trip/reis',oud)))}
 function geboekt(t,aan){save('trip/reis',{...trip,[t==='trein'?'treinOk':'hotelOk']:aan});const c=checks.find(x=>x.id===(t==='trein'?'s03':'s04'));if(c&&c.done!==aan)saveCheck({...c,done:aan})}
 
+/* ---- kosten ----
+   Alles in eurocent. Een kost: {soort:'kost',wat,bedrag,munt,koers,cent,wie,delen:{id:cent},eigen,datum,namen,bron}. Een terugbetaling: {soort:'terug',cent,wie,naar,datum,namen}. */
+const KOERS=1.195; // euro per pond, eind december 2026
+const eur=c=>'€ '+(c/100).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const getal=(t,d=2)=>{const m=String(t).trim().replace(/^[€£]\s*/,'');return new RegExp('^\\d{1,6}([.,]\\d{1,'+d+'})?$').test(m)?+m.replace(',','.'):NaN};
+const komma=n=>String(n).replace('.',',');
+const naam=(id,k)=>trip.people.find(p=>p.id===id)?.name||k?.namen?.[id]||geld.find(x=>x.namen?.[id])?.namen[id]||'Iemand';
+const namenNu=()=>Object.fromEntries(trip.people.map(p=>[p.id,p.name]));
+// Verdeelt cent volgens gewichten; wat overblijft door afronding gaat eerst naar wie betaalde.
+function verdeel(cent,w,wie){const ids=Object.keys(w).filter(k=>w[k]>0).sort((a,b)=>(b===wie)-(a===wie)||(a<b?-1:1)),t=ids.reduce((a,k)=>a+w[k],0),d=Object.fromEntries(ids.map(k=>[k,Math.floor(cent*w[k]/t)]));
+  let rest=cent-Object.values(d).reduce((a,b)=>a+b,0);for(let i=0;rest>0;i++,rest--)d[ids[i%ids.length]]++;return d}
+function saldi(){const s={};const bij=(id,c)=>s[id]=(s[id]||0)+c;
+  geld.forEach(k=>{bij(k.wie,k.cent);if(k.soort==='terug')bij(k.naar,-k.cent);else Object.entries(k.delen||{}).forEach(([id,c])=>bij(id,-c))});return s}
+function schulden(){const s=Object.entries(saldi()),min=s.filter(x=>x[1]<0).map(([id,c])=>[id,-c]).sort((a,b)=>b[1]-a[1]),plus=s.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),uit=[];
+  for(let i=0,j=0;i<min.length&&j<plus.length;){const c=Math.min(min[i][1],plus[j][1]);uit.push({van:min[i][0],naar:plus[j][0],cent:c});if(!(min[i][1]-=c))i++;if(!(plus[j][1]-=c))j++}return uit}
+const isMe=id=>id===me&&trip.people.some(p=>p.id===me);
+const schuldZin=x=>isMe(x.van)?`Jij moet ${naam(x.naar)} nog`:isMe(x.naar)?`${naam(x.van)} moet jou nog`:`${naam(x.van)} moet ${naam(x.naar)} nog`;
+const klaarKost=()=>['trein','hotel'].map(t=>{const o=gekozen(t);if(!o||geld.some(k=>k.bron===t))return null;const p=t==='trein'?o.prijs*groep():hotelSom(o);return p>0?{t,wat:t==='trein'?'Treintickets':o.title,p:Math.round(p*100)/100}:null}).filter(Boolean);
+function kostenView(){
+  if(trip.people.length<2)return`<section class="empty"><h2>Wie gaat er mee?</h2><p style="margin:6px 0 12px">Vul eerst jullie namen in. Dan kan de app bijhouden wie wat betaalde.</p><button class="pri" data-act="trip">Namen invullen</button></section>`;
+  const l=[...geld].sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')||(b.made||0)-(a.made||0)),sch=schulden(),kost=geld.filter(k=>k.soort!=='terug'),tot=kost.reduce((a,k)=>a+k.cent,0),vk=klaarKost(),
+    ids=[...new Set([...trip.people.map(p=>p.id),...kost.flatMap(k=>[k.wie,...Object.keys(k.delen||{})])])];
+  return `<section class="som">${sch.length?sch.map(x=>`<div><span>${esc(schuldZin(x))}</span><br><b>${eur(x.cent)}</b></div>`).join(''):`<span>${kost.length?'Alles is verrekend':'Nog geen kosten'}</span><b>${eur(0)}</b>`}</section>
+  <section class="row"><button class="pri" data-act="nieuwkost">Kost toevoegen</button>${sch.map((x,i)=>`<button class="sec" data-act="terug" data-i="${i}">${sch.length>1?esc(naam(x.van))+' betaalde terug':'Terugbetaald'}</button>`).join('')}</section>
+  ${trip.people.length>groep()?`<section class="near"><p>Bij Reis staan ${trip.people.length} namen: ${esc(trip.people.map(p=>p.name).join(', '))}. Gaat iemand niet mee? Haal die naam dan weg, zodat de kosten juist verdeeld worden.</p><button class="chip" data-act="trip">Namen aanpassen</button></section>`:''}
+  ${vk.length?`<section><h2>Al geboekt?</h2><p class="muted small" style="margin:4px 0 10px">Zet erin wie het betaalde. Kijk het bedrag na voor je bewaart.</p><div class="row">${vk.map(x=>`<button class="chip" data-act="klaarkost" data-t="${x.t}">${esc(x.wat)}, ${euro(x.p)}</button>`).join('')}</div></section>`:''}
+  <div class="duo"><section><div class="head"><h2>Alle kosten</h2></div>${l.length?`<ul class="list">${l.map(k=>{const d=fmt(dt(k.datum),{weekday:'short',day:'numeric',month:'short'}),D=Object.entries(k.delen||{});
+    return`<li><button class="kost" data-act="kost" data-id="${esc(k.id)}">${k.soort==='terug'?`<b>Terugbetaling</b><b>${eur(k.cent)}</b><span class="small muted">${esc(naam(k.wie,k))} aan ${esc(naam(k.naar,k))}, ${esc(d)}</span>`
+    :`<b>${esc(k.wat)}</b><b>${eur(k.cent)}</b><span class="small muted">${esc(naam(k.wie,k))} betaalde${k.munt==='GBP'?' £ '+esc(k.bedrag.toLocaleString('nl-BE',{minimumFractionDigits:2})):''}, ${esc(d)}<br>${D.map(([id,c])=>esc(naam(id,k))+' '+eur(c)).join(', ')}</span>`}</button></li>`}).join('')}</ul>`:'<p class="empty">Nog leeg. Betaalt een van jullie iets, zet het er dan meteen in. De app rekent uit wie nog hoeveel moet.</p>'}</section>
+  ${kost.length?`<section><div class="head"><h2>Samen uitgegeven</h2></div><p class="prijs" style="margin-bottom:10px">${eur(tot)}</p><ul class="list">${ids.map(id=>`<li class="buurt"><b>${esc(naam(id))}</b><b>${eur(kost.reduce((a,k)=>a+(k.delen?.[id]||0),0))}</b><span class="small muted">Betaalde zelf ${eur(kost.reduce((a,k)=>a+(k.wie===id?k.cent:0),0))}</span></li>`).join('')}</ul></section>`:''}</div>`}
+const meld=(id,t)=>{$(id).textContent=t||'';$(id).hidden=!t};
+// Wie vroeger meeging, blijft bij een oude kost gewoon staan.
+const mensen=k=>{const l=trip.people.map(p=>[p.id,p.name]);if(k)[k.wie,k.naar,...Object.keys(k.delen||{})].forEach(id=>{if(id&&!l.some(x=>x[0]===id))l.push([id,naam(id,k)])});return l};
+const keuzelijst=l=>l.map(([id,n])=>`<option value="${esc(id)}">${esc(n)}</option>`).join('');
+const koersNu=()=>[...geld].filter(k=>k.munt==='GBP').sort((a,b)=>(b.made||0)-(a.made||0))[0]?.koers||KOERS;
+function kostVorm(){const p=$('gMunt').value==='GBP',b=getal($('gBedrag').value),k=getal($('gKoers').value,5),eigen=$('gEigen').checked;$('gKoersVak').hidden=!p;$('gOm').textContent=b>0&&k>0?'Dat is '+eur(Math.round(b*k*100))+'.':'Staat op je rekening een ander bedrag in euro? Kies dan Euro en vul dat in.';
+  document.querySelectorAll('#gVoor .deel').forEach(d=>{const[v,t]=d.querySelectorAll('input');t.hidden=!eigen||!v.checked});}
+function openKost(k,voor){editG=k?.id||null;bronG=k?.bron||voor?.t||'';meld('gMis');const l=mensen(k);$('gKop').textContent=k?'Kost aanpassen':'Kost toevoegen';$('gWat').value=k?.wat||voor?.wat||'';$('gBedrag').value=k?komma(k.bedrag):voor?komma(voor.p):'';
+  $('gMunt').value=k?.munt||(voor||!trip.start||londen().d<trip.start?'EUR':'GBP');$('gKoers').value=komma(k?.koers||koersNu());$('gWie').innerHTML=keuzelijst(l);$('gWie').value=k?.wie||(isMe(me)?me:l[0][0]);$('gDatum').value=k?.datum||londen().d;$('gEigen').checked=!!k?.eigen;$('gDel').hidden=!k;
+  $('gVoor').innerHTML=l.map(([id,n])=>`<div class="deel"><label class="tick"><input type="checkbox" value="${esc(id)}" ${!k||k.delen?.[id]?'checked':''}>${esc(n)}</label><input inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Bedrag voor ${esc(n)}" value="${k?.eigen?.[id]?esc(komma(k.eigen[id])):''}"></div>`).join('');kostVorm();$('dKost').showModal()}
+$('fKost').addEventListener('input',()=>{meld('gMis');kostVorm()});
+$('fKost').addEventListener('submit',e=>{e.preventDefault();const oud=geld.find(x=>x.id===editG),b=getal($('gBedrag').value),munt=$('gMunt').value,koers=munt==='GBP'?getal($('gKoers').value,5):1,wat=$('gWat').value.trim(),wie=$('gWie').value;
+  if(!wat)return meld('gMis','Vul in waarvoor jullie betaalden.');if(!(b>0))return meld('gMis','Vul een bedrag in, bijvoorbeeld 24,50.');if(!(koers>.5&&koers<3))return meld('gMis','Kijk de koers na, bijvoorbeeld 1,195.');
+  const rij=[...document.querySelectorAll('#gVoor .deel')].map(d=>d.querySelectorAll('input')).filter(([v])=>v.checked);if(!rij.length)return meld('gMis','Kies voor wie dit was.');
+  let eigen=null,w=Object.fromEntries(rij.map(([v])=>[v.value,1]));
+  if($('gEigen').checked){eigen={};for(const[v,t]of rij){const x=t.value.trim()?getal(t.value):0;if(isNaN(x))return meld('gMis','Kijk de bedragen per persoon na.');if(x)eigen[v.value]=x}
+    const som=Object.values(eigen).reduce((a,x)=>a+Math.round(x*100),0),m=Math.round(b*100)-som,t=munt==='GBP'?'£ ':'€ ';if(m)return meld('gMis',m>0?`Er moet nog ${t}${komma((m/100).toFixed(2))} verdeeld worden.`:`Er is ${t}${komma((-m/100).toFixed(2))} te veel verdeeld.`);w=eigen}
+  const cent=Math.round(b*koers*100),id=editG||uid();if(cent<1)return meld('gMis','Dit bedrag is te klein.');
+  save('kosten/'+id,{soort:'kost',wat,bedrag:b,munt,koers,cent,wie,delen:verdeel(cent,w,wie),eigen,datum:$('gDatum').value,namen:{...oud?.namen,...namenNu()},bron:bronG,made:oud?.made||Date.now()}).then(ok=>ok&&$('dKost').close())});
+function openTerug(k,x){editG=k?.id||null;meld('rMis');const h=keuzelijst(mensen(k||{wie:x.van,naar:x.naar}));$('rVan').innerHTML=h;$('rNaar').innerHTML=h;$('rVan').value=k?.wie||x.van;$('rNaar').value=k?.naar||x.naar;$('rBedrag').value=komma(((k||x).cent/100).toFixed(2));$('rDatum').value=k?.datum||londen().d;$('rDel').hidden=!k;$('dTerug').showModal()}
+$('fTerug').addEventListener('submit',e=>{e.preventDefault();const oud=geld.find(x=>x.id===editG),b=getal($('rBedrag').value),wie=$('rVan').value,naar=$('rNaar').value;
+  if(!(b>0))return meld('rMis','Vul een bedrag in, bijvoorbeeld 24,50.');if(wie===naar)return meld('rMis','Kies twee verschillende personen.');
+  save('kosten/'+(editG||uid()),{soort:'terug',cent:Math.round(b*100),wie,naar,datum:$('rDatum').value,namen:{...oud?.namen,...namenNu()},made:oud?.made||Date.now()}).then(ok=>ok&&$('dTerug').close())});
+
 const tikVan=b=>tiks.find(k=>k.id===b.dataset.id);
 const ACT={
+  nieuwkost:()=>heart(()=>openKost()),klaarkost:b=>{const x=klaarKost().find(k=>k.t===b.dataset.t);x&&heart(()=>openKost(null,x))},terug:b=>{const x=schulden()[+b.dataset.i];x&&openTerug(null,x)},
+  kost:b=>{const k=geld.find(x=>x.id===b.dataset.id);k&&(k.soort==='terug'?openTerug(k):openKost(k))},
+  kostweg:b=>{const k=geld.find(x=>x.id===editG);if(k)save('kosten/'+k.id,null).then(ok=>{if(ok){b.closest('dialog').close();toast(k.soort==='terug'?'De terugbetaling is verwijderd.':k.wat+' is verwijderd.',()=>save('kosten/'+k.id,strip(k)))}})},
   tik:b=>openTik(tikVan(b)),nieuwtik:()=>openTik(),
   kijk:b=>{const k=tikVan(b);if(!k||!/^\d+$/.test(k.nr))return;$('kijkKop').textContent=k.title;$('kijkLink').href=tikUrl(k.url);$('tikSpeler').src='https://www.tiktok.com/player/v1/'+k.nr+'?rel=0';$('dKijk').showModal()},
   tikhart:b=>heart(p=>{const k=tikVan(b);if(!k)return;const h={...k.hearts};h[p]?delete h[p]:h[p]=true;save('tiktoks/'+k.id,{...strip(k),hearts:h})}),
@@ -614,12 +690,12 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form.add');if(!
 
 /* ---- start ---- */
 function note(t){$('note').hidden=!t;$('note').firstElementChild.textContent=t||''}
-function offline(){const c=ls('kopie');if(c){trip=c.trip;items=c.items;checks=c.checks;keuzes=c.keuzes||[];tiks=c.tiks||[]}ready=true;note(c?'Geen verbinding met de planning. Je ziet de laatste versie van dit toestel en kan nu niets aanpassen.':WEB?'De planning kon niet laden. Kijk of je internet hebt en open de pagina opnieuw.':'De planning kan hier niet geladen worden. Log in bij Claude en open de pagina opnieuw.');draw()}
+function offline(){const c=ls('kopie');if(c){trip=c.trip;items=c.items;checks=c.checks;keuzes=c.keuzes||[];tiks=c.tiks||[];geld=c.geld||[]}ready=true;note(c?'Geen verbinding met de planning. Je ziet de laatste versie van dit toestel en kan nu niets aanpassen.':WEB?'De planning kon niet laden. Kijk of je internet hebt en open de pagina opnieuw.':'De planning kan hier niet geladen worden. Log in bij Claude en open de pagina opnieuw.');draw()}
 async function start(s){
   if(s?.tab||ls('tab'))tab=s?.tab||ls('tab');if(!TITLES[tab])tab='vandaag';if(s?.drafts)Object.assign(drafts,s.drafts);
   draw();
   const got={};let timer=0;const wacht=()=>timer=setTimeout(()=>{if(!ready)offline()},10000);if(!WEB)wacht();
-  const seen=k=>{got[k]=1;if(got.trip&&got.items&&got.checks&&got.opties&&got.tiktoks){clearTimeout(timer);const first=!ready;ready=true;note('');ls('kopie',{trip,items,checks,keuzes,tiks});redraw();if(first&&s?.dlg)restore(s.dlg);if(first)zetKeus();deelKlaar()}};
+  const seen=k=>{got[k]=1;if(got.trip&&got.items&&got.checks&&got.opties&&got.tiktoks&&got.kosten){clearTimeout(timer);const first=!ready;ready=true;note('');ls('kopie',{trip,items,checks,keuzes,tiks,geld});redraw();if(first&&s?.dlg)restore(s.dlg);if(first)zetKeus();deelKlaar()}};
   try{db=WEB?await window.LONDEN_WEB:await window.claude?.use?.('db')}catch(e){}
   if(WEB)wacht(); // op het web pas tellen na het inloggen
   if(!db){clearTimeout(timer);return offline()}
@@ -628,6 +704,7 @@ async function start(s){
   db.collection('items').onSnapshot(q=>{items=rows(q);seen('items')},bad);
   db.collection('opties').onSnapshot(q=>{keuzes=rows(q);seen('opties')},bad);
   db.collection('tiktoks').onSnapshot(q=>{tiks=rows(q);seen('tiktoks')},bad);
+  db.collection('kosten').onSnapshot(q=>{geld=rows(q);seen('kosten')},bad);
   db.collection('checks').onSnapshot(q=>{checks=rows(q);seen('checks')},bad);
 }
 const F=['iTitle','iCat','iArea','iDay','iTime','iNote','iLink','tStart','tDays','tPeople','tHotel'];
