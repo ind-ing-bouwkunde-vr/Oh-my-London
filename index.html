@@ -8,13 +8,15 @@
 <script>window.LONDEN_WEB=new Promise(r=>window.LONDEN_KLAAR=r)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="leaflet.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Gloock&family=Reenie+Beanie&display=swap">
+<link rel="stylesheet" href="boek.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff7f7,#241019);--card:light-dark(#ffffff,#351a27);--ink:light-dark(#4a1428,#fbe6ea);--soft:light-dark(#84505f,#d3a5b2);
 --line:light-dark(#efd0d6,#54303f);--sky:light-dark(#f5bcc7,#4a1c34);--sun:light-dark(#fde5e4,#f3c4cb);--back:light-dark(#dd93a3,#6f3450);
 --front:light-dark(#7c2643,#17070f);--water:light-dark(#5e1b33,#0e0409);--lit:light-dark(#fbd9d6,#f7b9a8);
---red:light-dark(#c81e2c,#e23a45);--pink:light-dark(#fbe1e5,#4b2536)}
+--red:light-dark(#c81e2c,#e23a45);--pink:light-dark(#fbe1e5,#4b2536);
+--ac:var(--red);--hk:var(--ink);--tf:Gloock,Georgia,serif;--tm:1;--r:10px;--rk:22px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -107,6 +109,11 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;font-size:
 @media(min-width:820px){#mapv .kol{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:start}}
 .empty{background:var(--pink);border-radius:18px;padding:18px}
 @media(min-width:820px){.duo{display:grid;grid-template-columns:3fr 2fr;gap:44px}}
+.album{display:flex;gap:10px;overflow-x:auto;margin:0 -18px 14px;padding:4px 18px;scrollbar-width:none}.album button{flex:none;padding:0;border-radius:min(var(--r),12px);overflow:hidden}.album img,.album .geen{display:block;height:150px;width:auto;min-width:80px;max-width:260px;object-fit:cover}.geen{display:grid;place-items:center;background:var(--pink);font-size:13px;padding:8px;text-align:center}
+.boekknop{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}.boek svg.vb{display:block;width:100%;aspect-ratio:var(--v);background:var(--sky)}
+#fBeeld{display:block;max-width:100%;max-height:46vh;margin:0 auto;border-radius:min(var(--r),12px)}#fBeeldVak .geen{min-height:140px}
+.blader{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+progress{width:100%;height:14px;accent-color:var(--ac)}
 </style>
 </head>
 <body>
@@ -179,9 +186,23 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600;font-size:
 <div class="row"><button class="pri" value="ok">Bewaren</button><button class="sec" type="button" data-act="close">Annuleren</button><button type="button" id="rDel" data-act="kostweg">Verwijderen</button></div></form></dialog>
 
 <dialog id="dWho"><h2>Wie ben jij?</h2><p class="muted" style="margin:6px 0 14px">Zo komt alles op de juiste naam. Dit toestel onthoudt het.</p><div class="row" id="who"></div></dialog>
+<dialog id="dFoto"><form id="fFoto"><div class="blader"><button class="chip" type="button" id="fVorige" data-act="fvorige">Vorige</button><span class="muted small" id="fTel"></span><button class="chip" type="button" id="fVolgende" data-act="fvolgende">Volgende</button></div>
+<div id="fBeeldVak"></div>
+<label>Tekstje<textarea id="fTekst" maxlength="300" placeholder="Wat wil je hiervan onthouden?"></textarea></label>
+<div class="two"><label>Dag<select id="fDag"></select></label><label>Plaats<input id="fPlek" list="fPlekken" maxlength="80" autocomplete="off" placeholder="Waar was dit?"></label></div><datalist id="fPlekken"></datalist>
+<label class="tick"><input type="checkbox" id="fKaft">Op de kaft van het fotoboek</label>
+<p class="small muted" id="fInfo"></p>
+<div class="row"><button class="pri">Bewaren</button><button class="sec" type="button" data-act="fneer">Origineel downloaden</button><button type="button" data-act="fweg">Verwijderen</button></div></form></dialog>
+
+<dialog id="dBezig"><h2 id="bKop"></h2><p id="bTekst" role="status"></p><progress id="bStand"></progress></dialog>
+
+<dialog id="dKlaar"><h2>Je fotoboek is klaar</h2><p>In het zipbestand zit het boek zelf (open fotoboek.html) en elke foto in originele kwaliteit. Stuur het naar je vriendin: zij kan de foto’s ook in haar eigen fotoboek zetten.</p><div id="klaar"></div><div class="row"><button class="sec" type="button" data-act="close">Sluiten</button></div></dialog>
+<input type="file" id="fotoKies" accept="image/*,.heic,.heif" multiple hidden><input type="file" id="zipKies" accept=".zip,application/zip" multiple hidden>
 <div id="toast" role="status" hidden></div>
 
 <script src="leaflet.js"></script>
+<script>window.FOTODB='londen-fotos'</script>
+<script src="foto.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -361,7 +382,7 @@ function vandaag(){
   $('hero').lastElementChild.innerHTML=`<h1>${esc(h1)}</h1><p>${esc(sub)}</p><button class="set" data-act="trip">Reis</button>`;
   if(on||peek)return dag(on?n:1,on?L.t:'00:00',!on);
   const wens=items.filter(i=>!inPlan(i)).length;
-  return `<div class="duo"><section><div class="head"><h2>Nog te regelen</h2><button class="sec" data-tab="lijst">Hele checklist</button></div>
+  return `${n>trip.days?`<section class="empty"><h2>Maak er een fotoboek van</h2><p style="margin:6px 0 12px">Zet jullie mooiste foto’s erin, dan maakt de app er een boek van.</p><button class="pri" data-tab="boek">Naar het fotoboek</button></section>`:''}${n>trip.days||fotos.length?strook():''}<div class="duo"><section><div class="head"><h2>Nog te regelen</h2><button class="sec" data-tab="lijst">Hele checklist</button></div>
   ${todo.length?`<ul class="list">${[...todo].sort(byGroup).slice(0,5).map(check).join('')}</ul>`:'<p class="empty">Alles is afgevinkt. Klaar voor vertrek!</p>'}</section>
   <section><div class="head"><h2>Trein en hotel</h2><button class="sec" data-tab="opties">Bekijken</button></div><p style="margin-bottom:26px">${optStatus()}</p><div class="head"><h2>De planning</h2></div><p>${[...Array(trip.days)].map((_,k)=>{const l=ofDay(k+1).length;return`<b>${esc(dayName(k+1,1))}</b>: ${l?l+(l===1?' plek':' plekken'):'nog leeg'}`}).join('<br>')}</p>
   <p class="muted" style="margin:8px 0 14px">${wens?wens+(wens===1?' wens wacht':' wensen wachten')+' nog op een dag.':'Geef hartjes aan plekken en verdeel ze daarna over de dagen.'}</p>
@@ -373,10 +394,10 @@ function dag(n,t,test){
   ${next?`<section class="now"><p>${late?'Nu':'Straks'}${next.time?', om '+esc(next.time):''}</p><h2>${esc(next.title)}</h2>${next.note?`<p>${esc(next.note)}</p>`:''}<div class="row"><a class="btn" href="${esc(maps(next))}" target="_blank" rel="noopener">Toon de route</a><button class="sec" data-act="done" data-id="${esc(next.id)}">Gedaan</button></div></section>`
   :`<section class="empty"><h2>${all.length?'Alles van vandaag is gedaan':'Nog niets gepland'}</h2><p style="margin:6px 0 12px">${all.length?'Geniet van de avond.':'Kies iets uit jullie wensen, of laat de dag open.'}</p><button class="pri" data-tab="plan">Naar de dagen</button></section>`}
   ${all.length>(next?1:0)?`<section><div class="head"><h2>De hele dag</h2></div><ul class="list">${all.map(stop).join('')}</ul></section>`:''}
-  ${trip.hotel?`<a class="btn" href="${esc(mapsRaw(trip.hotel))}" target="_blank" rel="noopener">Terug naar het hotel</a>`:''}`}
+  ${trip.hotel?`<a class="btn" href="${esc(mapsRaw(trip.hotel))}" target="_blank" rel="noopener" style="margin-bottom:26px">Terug naar het hotel</a>`:''}${test?'':strook()}`}
 function plan(){
   const los=items.filter(i=>!inPlan(i)).sort((a,b)=>hearts(b).length-hearts(a).length);
-  return `<section><div class="days">${[...Array(trip.days)].map((_,k)=>{const n=k+1,l=ofDay(n),ar=new Set(l.map(i=>i.area)),near=los.filter(i=>ar.has(i.area)&&i.area!=='Andere'&&i.area!=='Buiten het centrum');
+  return `${planWissel('plan')}<section><div class="days">${[...Array(trip.days)].map((_,k)=>{const n=k+1,l=ofDay(n),ar=new Set(l.map(i=>i.area)),near=los.filter(i=>ar.has(i.area)&&i.area!=='Andere'&&i.area!=='Buiten het centrum');
   return `<article class="day"><div class="head" style="margin:0"><h2>${esc(dayName(n))}</h2><button class="sec" data-act="new" data-day="${n}" aria-label="Iets toevoegen aan ${esc(dayName(n))}">Toevoegen</button></div>
   ${l.length?`<ul class="list">${l.map(stop).join('')}</ul>`:'<p class="muted" style="padding:12px 0">Nog leeg.</p>'}
   ${near.length?`<div class="near"><b class="small">Ook op jullie lijst en in dezelfde buurt</b><br>${near.map(i=>`<button class="chip" data-act="today" data-id="${esc(i.id)}" data-day="${n}">+ ${esc(i.title)}</button>`).join('')}</div>`:''}</article>`}).join('')}</div></section>
@@ -459,14 +480,14 @@ function lijst(){
   return `<section><p style="margin-bottom:8px"><b>${d} van ${checks.length}</b> afgevinkt</p><div class="bar"><i style="width:${checks.length?d/checks.length*100:0}%"></i></div></section>
   <div class="days">${GROUPS.map(g=>`<article class="day"><h2>${g}</h2><ul class="list">${checks.filter(c=>c.group===g).sort((a,b)=>(a.ord||0)-(b.ord||0)).map(check).join('')}</ul><form class="add" data-g="${g}"><input id="n_${g}" aria-label="Toevoegen bij ${g}" placeholder="Iets toevoegen" maxlength="140" autocomplete="off" value="${esc(drafts[g]||'')}"><button class="sec">Voeg toe</button></form></article>`).join('')}</div>`}
 
-const TITLES={ideeen:'Ideeën',tiktoks:'TikToks',opties:'Trein en hotel',kaart:'Kaart',plan:'Dagen',wensen:'Wensen',lijst:'Checklist',kosten:'Kosten'};
+const TITLES={ideeen:'Ideeën',tiktoks:'TikToks',opties:'Trein en hotel',kaart:'Kaart',plan:'Dagen',wensen:'Wensen',lijst:'Checklist',kosten:'Kosten',boek:'Fotoboek'};
 function draw(){
   $('hero').hidden=tab!=='vandaag';$('top').hidden=tab==='vandaag';$('title').textContent=TITLES[tab]||'';
-  document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===({opties:'vandaag',tiktoks:'wensen',ideeen:'wensen'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===({boek:'plan',opties:'vandaag',tiktoks:'wensen',ideeen:'wensen'}[tab]||tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(!ready){if(tab==='vandaag'&&!$('hero').firstChild)$('hero').innerHTML=SKY+'<div class="in"><h1>Oh my London</h1></div>';return}
   $('view').hidden=tab==='kaart';$('mapv').hidden=tab!=='kaart';if(tab==='kaart')return kaart();
   const a=document.activeElement,fid=a?.id,pos=a?.selectionStart,sx=['chips','chips2','chips3'].map(k=>[k,$(k)?.scrollLeft]);
-  const html={vandaag,plan,wensen,lijst,opties:optiesView,tiktoks,ideeen,kosten:kostenView}[tab]();
+  const html={vandaag,plan,wensen,lijst,opties:optiesView,tiktoks,ideeen,kosten:kostenView,boek:boekView}[tab]();
   $('view').innerHTML=html;
   sx.forEach(([k,x])=>{if(x&&$(k))$(k).scrollLeft=x});
   if(fid&&$('view').contains($(fid))){$(fid).focus({preventScroll:true});if(pos!=null&&$(fid).type==='text')$(fid).setSelectionRange(pos,pos)}
@@ -475,6 +496,89 @@ function draw(){
 let wait=false;const redraw=()=>{if(document.activeElement?.matches?.('#view select')){wait=true;return}wait=false;draw()};
 addEventListener('focusout',()=>setTimeout(()=>{if(wait)redraw()},50));
 function go(t){tab=t;if(zetId)klaarZet();peek=false;ls('tab',t);if(document.activeElement?.matches?.('#view *'))document.activeElement.blur();draw();scrollTo(0,0)}
+
+/* ---- fotoboek: foto's staan enkel op dit toestel, zie foto.js ---- */
+const NAAM='Londen',reis={id:'londen'},dagen=n=>[...Array(n).keys()].map(k=>k+1),aantal=(n,een,meer)=>n+' '+(n===1?een:meer),veilig=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+const isDatum=s=>/^\d{4}-\d\d-\d\d$/.test(s),isPunt=p=>Array.isArray(p)&&p.length===2&&p.every(n=>typeof n==='number'&&isFinite(n)),reisKort=()=>({naam:NAAM,start:trip.start,days:trip.days,sfeer:'stad'});
+const echtPunt=i=>{const x=i.naar?null:plek(i);return x&&!x.vaag?x.p:null};
+let fotos=[],alleFotos=[],fotoUrl=new Map(),editF=null,fotoBezig=false;
+const miniUrl=f=>{if(!f.mini)return'';if(!fotoUrl.has(f.id))fotoUrl.set(f.id,URL.createObjectURL(f.mini));return fotoUrl.get(f.id)};
+const kaftVan=l=>l.find(f=>f.kaft&&f.mini)||l.find(f=>f.mini&&f.w>=f.h)||l.find(f=>f.mini);
+async function leesFotos(){try{alleFotos=(await FOTO.alles()).sort((a,b)=>String(a.volg).localeCompare(String(b.volg)))}catch(e){alleFotos=[]}fotos=alleFotos.filter(f=>f.reis===reis.id);
+  const er=new Set(alleFotos.map(f=>f.id));for(const[k,u]of fotoUrl)if(!er.has(k)){URL.revokeObjectURL(u);fotoUrl.delete(k)}
+  if(ready&&tab!=='kaart')redraw()}
+const fotoDag=f=>f.day>=1&&f.day<=trip.days?f.day:0;
+const perDag=()=>[...dagen(trip.days),0].map(n=>[n,fotos.filter(f=>fotoDag(f)===n)]).filter(x=>x[1].length);
+const grootte=b=>b<1e6?Math.max(1,Math.round(b/1e3))+' kB':b<1e9?(b/1e6).toLocaleString('nl-BE',{maximumFractionDigits:1})+' MB':(b/1e9).toLocaleString('nl-BE',{maximumFractionDigits:1})+' GB';
+const totaal=l=>l.reduce((a,f)=>a+(f.size||0),0);
+const planWissel=t=>`<div class="wissel">${[['plan','Planning'],['boek','Fotoboek']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${k===t}">${n}</button>`).join('')}</div>`;
+const periode=()=>{if(!trip.start)return aantal(trip.days,'dag','dagen');const o={day:'numeric',month:'long',year:'numeric'};return trip.days===1?fmt(dayDate(1),o):`${fmt(dayDate(1),{day:'numeric',month:'long'})} tot ${fmt(dayDate(trip.days),o)}`};
+const delenVan=()=>perDag().map(([n,l])=>({kop:esc(n?dayName(n):'Nog geen dag'),sub:esc([...new Set(l.map(f=>f.plek).filter(Boolean))].slice(0,5).join(', ')),l}));
+const onderschrift=f=>f.tekst||f.plek?`<figcaption>${esc(f.tekst)}${f.plek?`<small>${esc(f.plek)}</small>`:''}</figcaption>`:'';
+const boekKop=()=>({titel:esc(NAAM),sub:esc(periode()),sfeer:'stad',scene:SKY});
+const UITLEG_BOEK=`<details><summary>Hoe werkt het fotoboek?</summary><ul><li>Weet een foto wanneer ze genomen is, dan komt ze vanzelf bij de juiste dag. Druk op een foto om de dag, de plaats en een tekstje aan te passen.</li><li>Met Downloaden krijg je een zipbestand met het boek (fotoboek.html, ook af te drukken of als pdf te bewaren) en alle originele foto’s, per dag in een map. Er wordt niets verkleind.</li><li>Samen één boek maken: stuur elkaar aan het einde dat zipbestand, bijvoorbeeld via WeTransfer of Google Drive, en voeg het toe met “Foto’s van je vriendin”.</li><li>De foto’s staan alleen op dit toestel. Wis je de browsergegevens, dan zijn ze weg. Hou ze dus in je galerij tot je het boek gedownload hebt. Op een iPhone zet je de app best eerst op je beginscherm.</li></ul></details>`;
+function boekView(){
+  const k=kaftVan(fotos);
+  if(!fotos.length){const vb=(s,v,t,p)=>({w:v*100,h:100,s,tekst:t,plek:p}),l=[vb(0,1.5,'Hallo Londen!','Westminster'),vb(1,1,'Beste scones ooit','Covent Garden')];
+    return`${planWissel('boek')}<section class="empty"><h2>Jullie eigen fotoboek</h2><p style="margin:6px 0 14px">Kies foto’s van jullie reis. De app zet ze bij de juiste dag en maakt er meteen een boek van. Jij voegt een plaats en een tekstje toe. De originele kwaliteit blijft bewaard.</p><div class="row"><button class="pri" data-act="fotobij">Foto’s toevoegen</button><button class="chip" data-act="fotozip">Foto’s van je vriendin</button></div></section>${UITLEG_BOEK}
+    <section aria-hidden="true"><p class="muted" style="margin-bottom:12px">Zo gaat het er ongeveer uitzien:</p>${FOTO.boek({...boekKop(),kaft:'',delen:[{kop:esc(dayName(1)),l}],kiek:f=>`<div class="pr">${SKY.replace('<svg','<svg class="vb"')}</div>${onderschrift(f)}`})}</section>`}
+  return`${planWissel('boek')}<div class="boekknop"><button class="pri" data-act="fotobij">Foto’s toevoegen</button><button class="sec" data-act="boekweg">Downloaden</button><button class="chip" data-act="fotozip">Foto’s van je vriendin</button></div>
+  ${FOTO.boek({...boekKop(),kaft:k?miniUrl(k):'',delen:delenVan(),kiek:f=>`<button class="pr" data-act="foto" data-id="${esc(f.id)}" aria-label="Foto aanpassen: ${esc(f.tekst||f.plek||f.naam)}">${f.mini?`<img src="${miniUrl(f)}" alt="" loading="lazy">`:`<span class="geen">${esc(f.naam)}<br>Dit toestel kan deze foto niet tonen. Het origineel is wel bewaard.</span>`}</button>${onderschrift(f)}`})}
+  <p class="muted small">${aantal(fotos.length,'foto','foto’s')}, samen ${grootte(totaal(fotos))} in originele kwaliteit. Ze staan alleen op dit toestel.</p>${UITLEG_BOEK}`}
+const strook=()=>fotos.length?`<section><div class="head"><h2>Fotoboek</h2><button class="sec" data-tab="boek">Openen</button></div><div class="album">${fotos.slice(-8).reverse().map(f=>`<button data-act="foto" data-id="${esc(f.id)}" aria-label="Foto openen">${f.mini?`<img src="${miniUrl(f)}" alt="">`:'<span class="geen">Foto</span>'}</button>`).join('')}</div><button class="chip" data-act="fotobij">Foto’s toevoegen</button></section>`
+  :`<section><div class="head"><h2>Fotoboek</h2><button class="sec" data-tab="boek">Bekijken</button></div><p style="margin-bottom:12px">Zet je foto’s erin, dan maakt de app er een boek van, dag per dag.</p><button class="chip" data-act="fotobij">Foto’s toevoegen</button></section>`;
+const vol=e=>e?.name==='QuotaExceededError'?'Er is geen plaats meer op dit toestel. Download je fotoboek en maak ruimte vrij.':'Deze browser kan geen foto’s bewaren. Een privévenster werkt niet.';
+function voortgang(kop,n,t){$('bKop').textContent=kop;$('bTekst').textContent=`${n} van ${t}`;$('bStand').max=t;$('bStand').value=n;if(!$('dBezig').open)$('dBezig').showModal()}
+$('dBezig').addEventListener('cancel',e=>e.preventDefault());
+async function voegToe(lijst){
+  if(!reis||fotoBezig)return;const id=reis.id,l=[...lijst].filter(FOTO.isFoto),niet=lijst.length-l.length;if(!l.length)return toast('Kies foto’s. Filmpjes passen niet in het fotoboek.');
+  fotoBezig=true;navigator.storage?.persist?.().catch(()=>{});let ok=0,dubbel=0,metDag=0,fout=null;const plekken=items.filter(echtPunt);
+  try{for(let i=0;i<l.length;i++){const f=l[i];voortgang('Foto’s toevoegen',i+1,l.length);
+    if(alleFotos.some(x=>x.reis===id&&x.naam===f.name&&x.size===f.size)){dubbel++;continue}
+    const x=await FOTO.exif(f),m=await FOTO.mini(f),d=x.tijd?.slice(0,10)||'';let day=trip.start&&d?between(trip.start,d)+1:0;if(!(day>=1&&day<=trip.days))day=0;
+    const dicht=x.p?plekken.map(p=>[afstand(x.p,echtPunt(p)),p]).sort((a,b)=>a[0]-b[0])[0]:null;
+    const meta={id:'f'+uid(),reis:id,rn:reisKort(),naam:f.name||'foto.jpg',type:f.type||'',size:f.size,w:m.w||0,h:m.h||0,mini:m.mini||null,tijd:x.tijd||'',volg:x.tijd||iso(new Date(f.lastModified||Date.now()))+'T'+new Date(f.lastModified||Date.now()).toTimeString().slice(0,5),p:x.p||null,day,plek:dicht&&dicht[0]<400?dicht[1].title:'',tekst:'',made:Date.now()};
+    await FOTO.bewaar(meta,f);alleFotos.push(meta);ok++;if(day)metDag++}}catch(e){fout=e}
+  fotoBezig=false;$('dBezig').close();await leesFotos();if(fout)return toast(vol(fout));
+  if(ok&&reis?.id===id)go('boek');toast([ok?aantal(ok,'foto','foto’s')+' toegevoegd.':'',ok&&metDag<ok?`Kies zelf een dag bij ${ok-metDag}.`:'',dubbel?(dubbel===1?'1 foto stond':dubbel+' foto’s stonden')+' er al in.':'',niet?aantal(niet,'bestand was','bestanden waren')+' geen foto.':''].filter(Boolean).join(' '))}
+$('fotoKies').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';if(l.length)voegToe(l)});
+const volgorde=()=>perDag().flatMap(x=>x[1]);
+function openFoto(f){editF=f.id;const l=volgorde(),i=l.findIndex(x=>x.id===f.id);$('fBeeldVak').innerHTML=f.mini?`<img id="fBeeld" src="${miniUrl(f)}" alt="">`:`<div class="geen">${esc(f.naam)}<br>Dit toestel kan deze foto niet tonen. Het origineel is wel bewaard.</div>`;
+  $('fTel').textContent=`${i+1} van ${l.length}`;$('fVorige').disabled=i<1;$('fVolgende').disabled=i>=l.length-1;$('fDag').innerHTML='<option value="0">Nog geen dag</option>'+dagen(trip.days).map(k=>`<option value="${k}">${esc(dayName(k,1))}</option>`).join('');$('fDag').value=fotoDag(f);$('fPlek').value=f.plek||'';$('fTekst').value=f.tekst||'';$('fKaft').checked=kaftVan(fotos)?.id===f.id;
+  $('fPlekken').innerHTML=[...new Set([...items.map(x=>x.title),...AREAS.slice(0,-1)])].map(t=>`<option value="${esc(t)}">`).join('');$('fInfo').textContent=[f.w?`${f.w} × ${f.h} pixels`:'',grootte(f.size),f.tijd?'genomen op '+fmt(dt(f.tijd.slice(0,10)),{day:'numeric',month:'long'})+' om '+f.tijd.slice(11,16):''].filter(Boolean).join(', ');if(!$('dFoto').open)$('dFoto').showModal()}
+async function bewaarFoto(){const f=fotos.find(x=>x.id===editF);if(!f)return;const n={...f,day:+$('fDag').value,plek:$('fPlek').value.trim(),tekst:$('fTekst').value.trim()},wil=$('fKaft').checked,was=kaftVan(fotos)?.id===f.id;
+  try{if(wil&&!was){for(const x of fotos)if(x.kaft)await FOTO.bewaar({...x,kaft:false});n.kaft=true}else if(!wil)n.kaft=false;if(JSON.stringify([n.day,n.plek,n.tekst,!!n.kaft])!==JSON.stringify([f.day,f.plek,f.tekst,!!f.kaft]))await FOTO.bewaar(n);await leesFotos();return true}catch(e){toast(vol(e))}}
+$('fFoto').addEventListener('submit',async e=>{e.preventDefault();if(await bewaarFoto())$('dFoto').close()});
+const blader=async d=>{const l=volgorde(),n=l[l.findIndex(x=>x.id===editF)+d];if(n&&await bewaarFoto()){const m=fotos.find(x=>x.id===n.id);if(m)openFoto(m)}};
+const veiligeNaam=s=>String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().replace(/^\.+|\.+$/g,'').slice(0,90)||'foto';
+function geefBestand(blob,naam){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=naam;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),12e4)}
+const mapje=n=>veiligeNaam(n?`Dag ${pad(n)}${trip.start?' '+fmt(dayDate(n),{day:'numeric',month:'long'}):''}`:'Zonder dag');
+const DEEL=9e8;let delenKlaar=[];
+async function boekPagina(paden){const css=(await Promise.all(['boek.css'].map(u=>fetch(u).then(r=>r.text())))),stijl=document.querySelector('head style').textContent,st=stijl.slice(0,stijl.indexOf('*{box-sizing')),k=kaftVan(fotos);
+  return`<!DOCTYPE html><html lang="nl" data-sfeer="${'stad'}"><head><meta charset="utf-8"><meta content="width=device-width,initial-scale=1" name="viewport"><title>${esc(NAAM)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;700&family=Gloock&family=Reenie+Beanie&display=swap"><style>${st}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Cabin,sans-serif}main{max-width:900px;margin:auto;padding:18px}h2,h3,p{margin:0}.geenprint{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.geenprint button{font:700 16px Cabin,sans-serif;min-height:44px;border:0;border-radius:var(--rk);padding:0 18px;background:var(--ac);color:#fff;cursor:pointer}${css[0]}</style></head><body><main><div class="geenprint"><button onclick="print()">Afdrukken of bewaren als pdf</button><span>Klik op een foto voor het origineel.</span></div>${FOTO.boek({...boekKop(),kaft:k?encodeURI(paden.get(k.id).mini):'',delen:delenVan(),kiek:f=>{const p=paden.get(f.id);return`<a class="pr" href="${esc(encodeURI(p.orig).replace(/#/g,'%23'))}" target="_blank">${f.mini?`<img src="${encodeURI(p.mini)}" alt="${esc(f.tekst||f.plek)}" loading="eager">`:`<span class="geen">${esc(f.naam)}</span>`}</a>${onderschrift(f)}`}})}</main><\/body></html>`}
+async function maakBoek(){
+  if(fotoBezig)return;fotoBezig=true;delenKlaar=[];try{
+    const paden=new Map(),namen=new Set(),rij=volgorde(),t=rij.length;
+    for(const f of rij){let n=veiligeNaam(f.naam),k=1;const m=/^(.*?)(\.[^.]*)?$/.exec(n);let p;do{p=`foto's/${mapje(fotoDag(f))}/${m[1]}${k>1?` (${k})`:''}${m[2]||''}`;k++}while(namen.has(p.toLowerCase()));namen.add(p.toLowerCase());paden.set(f.id,{orig:p,mini:`boek/${f.id}.jpg`})}
+    // Eén zip blijft onder 900 MB, zodat elk toestel hem kan openen. Bij meer foto's komen er meerdere.
+    const groepen=[[]];let s=0;for(const f of rij){if(s+f.size>DEEL&&groepen.at(-1).length){groepen.push([]);s=0}groepen.at(-1).push(f);s+=f.size}
+    let n=0;for(let g=0;g<groepen.length;g++){const l=[];if(!g){l.push({pad:'fotoboek.html',blob:new Blob([await boekPagina(paden)])});for(const f of rij)if(f.mini)l.push({pad:paden.get(f.id).mini,blob:f.mini,tijd:f.volg})}
+      l.push({pad:`fotoboek${g?'-'+(g+1):''}.json`,blob:new Blob([JSON.stringify({app:'oh-my-trip-fotos',versie:1,reis:reisKort(),fotos:groepen[g].map(({mini,reis:_,rn,...f})=>({...f,pad:paden.get(f.id).orig}))})])});
+      for(const f of groepen[g]){voortgang('Fotoboek maken',++n,t);const o=await FOTO.origineel(f.id);if(!o)throw 0;l.push({pad:paden.get(f.id).orig,blob:o,tijd:f.volg})}
+      delenKlaar.push({naam:`${veiligeNaam(NAAM)} fotoboek${groepen.length>1?` deel ${g+1}`:''}.zip`,blob:await FOTO.zip(l)})}
+    $('dBezig').close();toonDelen()}catch(e){$('dBezig').close();toast('Het fotoboek maken lukte niet. Probeer het nog eens.')}fotoBezig=false}
+function toonDelen(){const kan=x=>{try{return navigator.canShare?.({files:[new File([x.blob],x.naam,{type:'application/zip'})]})}catch(e){return false}};
+  $('klaar').innerHTML=delenKlaar.map((x,i)=>`<div class="row" style="margin-bottom:12px"><button class="pri" data-act="deelneer" data-i="${i}">Bewaar ${delenKlaar.length>1?'deel '+(i+1):'fotoboek'} (${grootte(x.blob.size)})</button>${kan(x)?`<button class="sec" data-act="deeldoor" data-i="${i}">Doorsturen</button>`:''}</div>`).join('')+(delenKlaar.length>1?'<p class="small muted">Pak alle delen uit in dezelfde map, dan werken de originelen vanuit het boek.</p>':'');$('dKlaar').showModal()}
+$('dKlaar').addEventListener('close',()=>delenKlaar=[]);
+$('zipKies').addEventListener('change',async e=>{const l=[...e.target.files];e.target.value='';if(!l.length||!reis||fotoBezig)return;fotoBezig=true;const id=reis.id;let ok=0,dubbel=0,fout='';
+  for(const f of l)try{const m=await FOTO.unzip(f),jp=[...m.keys()].find(k=>/^([^/]+\/)?fotoboek(-\d+)?\.json$/.test(k));if(!jp)throw 0;const voor=jp.slice(0,jp.lastIndexOf('/')+1),j=JSON.parse(await(await m.get(jp)()).text());if(j.app!=='oh-my-trip-fotos'||!Array.isArray(j.fotos))throw 0;
+    const van=isDatum(j.reis?.start)?j.reis.start:'';
+    for(let i=0;i<j.fotos.length;i++){const x=veilig(j.fotos[i]);voortgang('Foto’s toevoegen',i+1,j.fotos.length);const haal=m.get(voor+x.pad);if(!haal||!FOTO.isFoto({name:String(x.naam),type:String(x.type||'')}))continue;
+      const naam=FOTO.zuiver(x.naam,120),tijd=/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.tijd)?x.tijd:'';let b=await haal();if(alleFotos.some(y=>y.reis===id&&y.naam===naam&&y.size===b.size)){dubbel++;continue}
+      const type=/^image\/[\w.+-]+$/.test(x.type)?x.type:'';b=new Blob([b],{type});const k=await FOTO.mini(b);let day=x.day|0;if(van&&trip.start&&day)day+=between(trip.start,van);
+      const meta={id:'f'+uid(),reis:id,rn:reisKort(),naam,type,size:b.size,w:k.w||0,h:k.h||0,mini:k.mini||null,tijd,volg:/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x.volg)?x.volg:tijd||'9999',p:isPunt(x.p)?x.p:null,day:day>=1&&day<=trip.days?day:0,plek:FOTO.zuiver(x.plek,80),tekst:FOTO.zuiver(x.tekst,300),made:Date.now()};await FOTO.bewaar(meta,b);alleFotos.push(meta);ok++}
+  }catch(x){fout=x?.name==='QuotaExceededError'?vol(x):'Dit is geen fotoboek van deze app. Kies het zipbestand dat je vriendin downloadde.'}
+  fotoBezig=false;$('dBezig').close();await leesFotos();toast([ok?aantal(ok,'foto','foto’s')+' toegevoegd.':'',dubbel?dubbel+' had je al.':'',fout].filter(Boolean).join(' ')||'Er zaten geen foto’s in.')});
 
 /* ---- kaart ---- */
 const THEEMS=[[51.4665,-.213],[51.4622,-.195],[51.467,-.18],[51.4775,-.178],[51.4812,-.1725],[51.4823,-.1667],[51.4847,-.1499],[51.4845,-.137],[51.4875,-.1267],[51.4943,-.1232],[51.5009,-.1219],[51.506,-.12],[51.5086,-.1169],[51.5102,-.111],[51.5098,-.1043],[51.5089,-.0943],[51.5079,-.0877],[51.5055,-.0754],[51.5035,-.067],[51.503,-.058],[51.504,-.05],[51.5075,-.04],[51.5085,-.034],[51.5045,-.029],[51.498,-.028],[51.49,-.03],[51.486,-.026],[51.4845,-.0095],[51.487,0],[51.495,.002],[51.505,.001],[51.5065,.005],[51.503,.011],[51.495,.025],[51.495,.037]];
@@ -665,6 +769,11 @@ $('fTerug').addEventListener('submit',e=>{e.preventDefault();const oud=geld.find
 
 const tikVan=b=>tiks.find(k=>k.id===b.dataset.id);
 const ACT={
+  fotobij:()=>$('fotoKies').click(),fotozip:()=>$('zipKies').click(),foto:b=>{const f=fotos.find(x=>x.id===b.dataset.id);f&&openFoto(f)},fvorige:()=>blader(-1),fvolgende:()=>blader(1),
+  fneer:async()=>{const f=fotos.find(x=>x.id===editF),o=f&&await FOTO.origineel(f.id);if(!o)return;if(!WEB)return toast('In dit voorbeeld kan je niets downloaden, online wel.');geefBestand(o,veiligeNaam(f.naam))},
+  fweg:async()=>{const f=fotos.find(x=>x.id===editF),o=f&&await FOTO.origineel(f.id);if(!f)return;await FOTO.weg([f.id]);$('dFoto').close();await leesFotos();toast('De foto is uit het fotoboek.',async()=>{await FOTO.bewaar(f,o);leesFotos()})},
+  boekweg:()=>!WEB?toast('In dit voorbeeld kan je niets downloaden, online wel.'):maakBoek(),deelneer:b=>{const x=delenKlaar[+b.dataset.i];geefBestand(x.blob,x.naam);toast('Het fotoboek staat bij je downloads.')},
+  deeldoor:async b=>{const x=delenKlaar[+b.dataset.i];try{await navigator.share({files:[new File([x.blob],x.naam,{type:'application/zip'})]})}catch(e){if(e.name!=='AbortError')toast('Doorsturen lukt niet. Bewaar het fotoboek en stuur het bestand zelf door.')}},
   rekenwis:()=>{reken.GBP=reken.EUR=reken.van='';draw();$('rekenGBP').focus()},rekenkost:()=>{const p=getal(reken[reken.van]);if(!(p>0))return toast('Vul eerst een bedrag in.');const munt=reken.van;heart(()=>openKost(null,{p,munt,wat:''}))},
   nieuwkost:()=>heart(()=>openKost()),klaarkost:b=>{const x=klaarKost().find(k=>k.t===b.dataset.t);x&&heart(()=>openKost(null,x))},terug:b=>{const x=schulden()[+b.dataset.i];x&&openTerug(null,x)},
   kost:b=>{const k=geld.find(x=>x.id===b.dataset.id);k&&(k.soort==='terug'?openTerug(k):openKost(k))},
@@ -701,6 +810,7 @@ document.addEventListener('input',e=>{if(e.target.id==='zoekIdee'){zoekIdee=e.ta
 document.addEventListener('submit',e=>{const f=e.target.closest('form.add');if(!f)return;e.preventDefault();const text=f.elements[0].value.trim();if(!text)return;const g=f.dataset.g;
   saveCheck({id:uid(),group:g,text,done:false,link:'',ord:Date.now()}).then(ok=>{if(ok){drafts[g]='';const n=$('n_'+g);if(n)n.value=''}})});
 
+leesFotos();
 /* ---- start ---- */
 function note(t){$('note').hidden=!t;$('note').firstElementChild.textContent=t||''}
 function offline(){const c=ls('kopie');if(c){trip=c.trip;items=c.items;checks=c.checks;keuzes=c.keuzes||[];tiks=c.tiks||[];geld=c.geld||[]}ready=true;note(c?'Geen verbinding met de planning. Je ziet de laatste versie van dit toestel en kan nu niets aanpassen.':WEB?'De planning kon niet laden. Kijk of je internet hebt en open de pagina opnieuw.':'De planning kan hier niet geladen worden. Log in bij Claude en open de pagina opnieuw.');draw()}
